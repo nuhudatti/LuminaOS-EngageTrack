@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EngageTrack - Utilities Explained</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --accent: #f97316;
+            --vs-bg: #1e1e1e;
+            --vs-header: #2d2d2d;
+            --vs-tab: #252526;
+            --vs-tab-active: #1e1e1e;
+            --vs-text: #d4d4d4;
+            --vs-keyword: #569cd6;
+            --vs-function: #dcdcaa;
+            --vs-string: #ce9178;
+            --vs-comment: #6a9955;
+            --vs-number: #b5cea8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            background-color: #0f172a;
+            overflow-x: hidden;
+        }
+        
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #6366f1, #06b6d4, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: gradient 5s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 15px); }
+            100% { transform: translate(0, -0px); }
+        }
+        
+        .hologram {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hologram::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0.1), rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+            transform: rotate(45deg);
+            animation: shine 3s infinite linear;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        
+        /* VS Code themed code blocks */
+        .vs-code-block {
+            background-color: var(--vs-bg);
+            color: var(--vs-text);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin: 1.5rem 0;
+        }
+        
+        .vs-header {
+            background-color: var(--vs-header);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        
+        .vs-content {
+            padding: 0;
+            overflow: auto;
+        }
+        
+        .vs-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            counter-reset: line;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .vs-code pre {
+            padding: 16px;
+            margin: 0;
+        }
+        
+        .vs-code .line {
+            display: block;
+            min-height: 1.2em;
+        }
+        
+        .vs-code .line::before {
+            counter-increment: line;
+            content: counter(line);
+            display: inline-block;
+            width: 40px;
+            padding-right: 16px;
+            margin-right: 16px;
+            color: #6e7681;
+            text-align: right;
+            border-right: 1px solid #404040;
+        }
+        
+        .vs-keyword { color: var(--vs-keyword); }
+        .vs-function { color: var(--vs-function); }
+        .vs-string { color: var(--vs-string); }
+        .vs-comment { color: var(--vs-comment); font-style: italic; }
+        .vs-number { color: var(--vs-number); }
+        .vs-operator { color: #d4d4d4; }
+        .vs-parameter { color: #9cdcfe; }
+        .vs-module { color: #4ec9b0; }
+        
+        .explanation-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid #6366f1;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .tech-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 24px;
+            margin-right: 1rem;
+        }
+        
+        .flow-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 2rem 0;
+        }
+        
+        .flow-step {
+            width: 100%;
+            padding: 1.5rem;
+            margin: 0.5rem 0;
+            border-radius: 12px;
+            background: rgba(99, 102, 241, 0.1);
+            position: relative;
+        }
+        
+        .flow-step::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 20px;
+            background: #6366f1;
+        }
+        
+        .flow-step:first-child::before {
+            display: none;
+        }
+        
+        .interactive-element {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .interactive-element:hover {
+            transform: scale(1.05);
+        }
+        
+        .line-explanation {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-left: 3px solid #6366f1;
+        }
+        
+        .report-preview {
+            background: white;
+            width: 300px;
+            height: 400px;
+            margin: 0 auto;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .report-header {
+            background: #4f46e5;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .report-content {
+            padding: 15px;
+            color: #333;
+            font-size: 12px;
+        }
+        
+        .report-graph {
+            height: 120px;
+            background: linear-gradient(90deg, #22c55e 30%, #ef4444 30%, #ef4444 60%, #22c55e 60%);
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        .report-table th, .report-table td {
+            border: 1px solid #ddd;
+            padding: 4px;
+            text-align: left;
+        }
+        
+        .report-table th {
+            background: #f3f4f6;
+        }
+        
+        @media (max-width: 768px) {
+            .vs-code {
+                font-size: 12px;
+            }
+            
+            .tech-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                margin-right: 0.5rem;
+            }
+            
+            .report-preview {
+                width: 250px;
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-200">
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-opacity-90 bg-gray-900 backdrop-filter backdrop-blur-lg py-4 px-8 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-3">
+                <i class="fas fa-tools text-white"></i>
+            </div>
+            <span class="text-xl font-bold gradient-text">EngageTrack Utilities</span>
+        </div>
+        
+        <div class="hidden md:flex space-x-8">
+            <a href="#overview" class="hover:text-indigo-400 transition">Overview</a>
+            <a href="#code-breakdown" class="hover:text-indigo-400 transition">Code Breakdown</a>
+            <a href="#report-generation" class="hover:text-indigo-400 transition">Report Generation</a>
+            <a href="#tech-stack" class="hover:text-indigo-400 transition">Tech Stack</a>
+        </div>
+        
+        <a href="./Download/utils.py" class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg transition">
+            <i class="fas fa-download mr-2"></i> Get Code
+        </a>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-8 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold mb-6">
+            <span class="gradient-text">utils.py</span> Deep Dive
+        </h1>
+        <p class="text-xl md:text-2xl max-w-3xl mx-auto mb-10">
+            The utility powerhouse behind EngageTrack - handling everything from facial landmark calculations to comprehensive report generation.
+        </p>
+        
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-gray-900 bg-opacity-80 rounded-2xl p-8 text-left">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold">Utility Functions & Report Generation</h3>
+                        <p class="text-gray-400">Data processing, visualization, and AI-powered insights</p>
+                    </div>
+                    <div class="flex">
+                        <div class="pulse w-4 h-4 bg-red-500 rounded-full mr-2"></div>
+                        <div class="w-4 h-4 bg-yellow-500 rounded-full mr-2"></div>
+                        <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-800 p-6 rounded-lg">
+                    <p class="text-green-400">$ python utils.py</p>
+                    <p class="text-gray-400">Generating engagement graphs and reports...</p>
+                    <p class="text-gray-400">Using Gemini AI for transcription summarization...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Overview Section -->
+    <section id="overview" class="py-20 px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Utilities <span class="gradient-text">Overview</span></h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-16">
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-cogs mr-3 text-indigo-400"></i> What Does It Do?
+                    </h3>
+                    <p class="mb-4">The <code class="bg-gray-700 px-2 py-1 rounded">utils.py</code> module is responsible for:</p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Facial landmark calculations (EAR, MAR, head pose)</li>
+                        <li>Data visualization and graph generation</li>
+                        <li>Comprehensive PDF report creation</li>
+                        <li>AI-powered transcription summarization</li>
+                        <li>CSV data export and file management</li>
+                        <li>Mathematical utilities for computer vision</li>
+                    </ul>
+                </div>
+                
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-exchange-alt mr-3 text-indigo-400"></i> How It Works
+                    </h3>
+                    <p class="mb-4">The utilities work together in a processing pipeline:</p>
+                    <div class="flow-container">
+                        <div class="flow-step">
+                            <div class="flex items-center">
+                                <div class="tech-icon bg-blue-500">
+                                    <i class="fas fa-calculator"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Data Processing</h4>
+                                    <p class="text-sm">Calculate EAR, MAR, and head pose from landmarks</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="flex items-center">
+                                <div class="tech-icon bg-green-500">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Visualization</h4>
+                                    <p class="text-sm">Generate matplotlib graphs for engagement metrics</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="flex items-center">
+                                <div class="tech-icon bg-purple-500">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Report Generation</h4>
+                                    <p class="text-sm">Create comprehensive PDF reports with ReportLab</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Code Breakdown Section -->
+    <section id="code-breakdown" class="py-20 px-8 bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Code <span class="gradient-text">Breakdown</span></h2>
+            
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-file-import mr-3 text-indigo-400"></i> Import Statements
+                </h3>
+                
+                <div class="vs-code-block">
+                    <div class="vs-header">
+                        <span>utils.py - Import Section</span>
+                    </div>
+                    <div class="vs-content">
+                        <div class="vs-code">
+                            <pre><span class="line"><span class="vs-keyword">import</span> <span class="vs-module">os</span></span>
+<span class="line"><span class="vs-keyword">import</span> <span class="vs-module">csv</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">datetime</span> <span class="vs-keyword">import</span> <span class="vs-module">datetime</span></span>
+<span class="line"><span class="vs-keyword">import</span> <span class="vs-module">math</span></span>
+<span class="line"><span class="vs-keyword">import</span> <span class="vs-module">numpy</span> <span class="vs-keyword">as</span> <span class="vs-module">np</span></span>
+<span class="line"><span class="vs-keyword">import</span> <span class="vs-module">cv2</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">fpdf</span> <span class="vs-keyword">import</span> <span class="vs-module">FPDF</span>  <span class="vs-comment"># pip install fpdf2</span></span>
+<span class="line"><span class="vs-keyword">import</span> <span class="vs-module">matplotlib</span></span>
+<span class="line"><span class="vs-keyword">import</span> <span class="vs-module">matplotlib.pyplot</span> <span class="vs-keyword">as</span> <span class="vs-module">plt</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">reportlab.lib.pagesizes</span> <span class="vs-keyword">import</span> <span class="vs-module">letter</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">reportlab.lib</span> <span class="vs-keyword">import</span> <span class="vs-module">colors</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">reportlab.lib.styles</span> <span class="vs-keyword">import</span> <span class="vs-module">getSampleStyleSheet</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">reportlab.platypus</span> <span class="vs-keyword">import</span> <span class="vs-module">SimpleDocTemplate</span>, <span class="vs-module">Paragraph</span>, <span class="vs-module">Spacer</span>, <span class="vs-module">Table</span>, <span class="vs-module">TableStyle</span>, <span class="vs-module">Image</span> <span class="vs-keyword">as</span> <span class="vs-module">RLImage</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">collections</span> <span class="vs-keyword">import</span> <span class="vs-module">Counter</span></span>
+<span class="line"><span class="vs-keyword">import</span> <span class="vs-module">re</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">reportlab.platypus</span> <span class="vs-keyword">import</span> <span class="vs-module">PageBreak</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">langchain.prompts</span> <span class="vs-keyword">import</span> <span class="vs-module">PromptTemplate</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">langchain_core.runnables</span> <span class="vs-keyword">import</span> <span class="vs-module">RunnableSequence</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">langchain_google_genai</span> <span class="vs-keyword">import</span> <span class="vs-module">ChatGoogleGenerativeAI</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">dotenv</span> <span class="vs-keyword">import</span> <span class="vs-module">load_dotenv</span></span>
+<span class="line"></span>
+<span class="line"><span class="vs-module">load_dotenv</span>()</span>
+<span class="line"><span class="vs-module">matplotlib</span>.<span class="vs-module">use</span>(<span class="vs-string">'Agg'</span>)</span>
+<span class="line"><span class="vs-parameter">apikey</span> = <span class="vs-module">os</span>.<span class="vs-module">environ</span>[<span class="vs-string">"GEMINI_API_KEY"</span>]</span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment"># Import OUTPUT_DIR from config</span></span>
+<span class="line"><span class="vs-keyword">from</span> <span class="vs-module">config</span> <span class="vs-keyword">import</span> <span class="vs-module">OUTPUT_DIR</span></span></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box">
+                    <h4 class="font-bold mb-2">What These Imports Do:</h4>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="line-explanation"><span class="font-bold">os, csv, datetime:</span> File system operations and data handling</p>
+                            <p class="line-explanation"><span class="font-bold">numpy, cv2, math:</span> Computer vision and mathematical operations</p>
+                            <p class="line-explanation"><span class="font-bold">matplotlib:</span> Data visualization and graph generation</p>
+                            <p class="line-explanation"><span class="font-bold">fpdf, reportlab:</span> PDF report generation libraries</p>
+                        </div>
+                        <div>
+                            <p class="line-explanation"><span class="font-bold">langchain:</span> AI-powered text summarization framework</p>
+                            <p class="line-explanation"><span class="font-bold">ChatGoogleGenerativeAI:</span> Google's Gemini AI integration</p>
+                            <p class="line-explanation"><span class="font-bold">dotenv:</span> Environment variable management</p>
+                            <p class="line-explanation"><span class="font-bold">config:</span> Project configuration constants</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-calculator mr-3 text-indigo-400"></i> Facial Landmark Utilities
+                </h3>
+                
+                <div class="vs-code-block">
+                    <div class="vs-header">
+                        <span>utils.py - Facial Landmark Calculations</span>
+                    </div>
+                    <div class="vs-content">
+                        <div class="vs-code">
+                            <pre><span class="line"><span class="vs-keyword">def</span> <span class="vs-function">euclidean_distance</span>(<span class="vs-parameter">p1</span>, <span class="vs-parameter">p2</span>):</span>
+<span class="line">    <span class="vs-keyword">return</span> <span class="vs-module">math</span>.<span class="vs-module">sqrt</span>((<span class="vs-parameter">p1</span>[<span class="vs-number">0</span>] - <span class="vs-parameter">p2</span>[<span class="vs-number">0</span>])**<span class="vs-number">2</span> + (<span class="vs-parameter">p1</span>[<span class="vs-number">1</span>] - <span class="vs-parameter">p2</span>[<span class="vs-number">1</span>])**<span class="vs-number">2</span>)</span>
+<span class="line"></span>
+<span class="line"><span class="vs-keyword">def</span> <span class="vs-function">get_eye_aspect_ratio</span>(<span class="vs-parameter">eye_landmarks</span>):</span>
+<span class="line">    <span class="vs-parameter">A</span> = <span class="vs-function">euclidean_distance</span>(<span class="vs-parameter">eye_landmarks</span>[<span class="vs-number">1</span>], <span class="vs-parameter">eye_landmarks</span>[<span class="vs-number">5</span>])</span>
+<span class="line">    <span class="vs-parameter">B</span> = <span class="vs-function">euclidean_distance</span>(<span class="vs-parameter">eye_landmarks</span>[<span class="vs-number">2</span>], <span class="vs-parameter">eye_landmarks</span>[<span class="vs-number">4</span>])</span>
+<span class="line">    <span class="vs-parameter">C</span> = <span class="vs-function">euclidean_distance</span>(<span class="vs-parameter">eye_landmarks</span>[<span class="vs-number">0</span>], <span class="vs-parameter">eye_landmarks</span>[<span class="vs-number">3</span>])</span>
+<span class="line">    <span class="vs-keyword">return</span> (<span class="vs-parameter">A</span> + <span class="vs-parameter">B</span>) / (<span class="vs-number">2.0</span> * <span class="vs-parameter">C</span>) <span class="vs-keyword">if</span> <span class="vs-parameter">C</span> != <span class="vs-number">0</span> <span class="vs-keyword">else</span> <span class="vs-number">0</span></span>
+<span class="line"></span>
+<span class="line"><span class="vs-keyword">def</span> <span class="vs-function">get_mouth_aspect_ratio</span>(<span class="vs-parameter">mouth_landmarks</span>):</span>
+<span class="line">    <span class="vs-parameter">A</span> = <span class="vs-function">euclidean_distance</span>(<span class="vs-parameter">mouth_landmarks</span>[<span class="vs-number">1</span>], <span class="vs-parameter">mouth_landmarks</span>[<span class="vs-number">5</span>])</span>
+<span class="line">    <span class="vs-parameter">B</span> = <span class="vs-function">euclidean_distance</span>(<span class="vs-parameter">mouth_landmarks</span>[<span class="vs-number">2</span>], <span class="vs-parameter">mouth_landmarks</span>[<span class="vs-number">4</span>])</span>
+<span class="line">    <span class="vs-parameter">C</span> = <span class="vs-function">euclidean_distance</span>(<span class="vs-parameter">mouth_landmarks</span>[<span class="vs-number">0</span>], <span class="vs-parameter">mouth_landmarks</span>[<span class="vs-number">3</span>])</span>
+<span class="line">    <span class="vs-keyword">return</span> (<span class="vs-parameter">A</span> + <span class="vs-parameter">B</span>) / (<span class="vs-number">2.0</span> * <span class="vs-parameter">C</span>) <span class="vs-keyword">if</span> <span class="vs-parameter">C</span> != <span class="vs-number">0</span> <span class="vs-keyword">else</span> <span class="vs-number">0</span></span></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box">
+                    <h4 class="font-bold mb-2">Facial Landmark Calculations:</h4>
+                    <p class="line-explanation"><span class="font-bold">Euclidean Distance:</span> Calculates the straight-line distance between two points in 2D space.</p>
+                    <p class="line-explanation"><span class="font-bold">Eye Aspect Ratio (EAR):</span> Measures eye openness by calculating the ratio of vertical to horizontal eye landmark distances.</p>
+                    <p class="line-explanation"><span class="font-bold">Mouth Aspect Ratio (MAR):</span> Measures mouth openness using similar principles to EAR.</p>
+                    <p class="line-explanation"><span class="font-bold">Robust Calculation:</span> Includes division by zero protection for edge cases.</p>
+                </div>
+            </div>
+            
+            <!-- Report Generation Section -->
+            <div id="report-generation" class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-file-pdf mr-3 text-indigo-400"></i> Report Generation
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <div class="vs-code-block">
+                            <div class="vs-header">
+                                <span>utils.py - AI Summarization</span>
+                            </div>
+                            <div class="vs-content">
+                                <div class="vs-code">
+                                    <pre><span class="line"><span class="vs-keyword">def</span> <span class="vs-function">summarize_transcription</span>(<span class="vs-parameter">transcriptions</span>):</span>
+<span class="line">    <span class="vs-comment">"""Simple extractive summarizer."""</span></span>
+<span class="line">    <span class="vs-keyword">if</span> <span class="vs-keyword">not</span> <span class="vs-parameter">transcriptions</span>:</span>
+<span class="line">        <span class="vs-keyword">return</span> <span class="vs-string">"No speech was transcribed."</span></span>
+<span class="line"></span>
+<span class="line">    <span class="vs-comment"># Combine all transcript text</span></span>
+<span class="line">    <span class="vs-parameter">text</span> = <span class="vs-string">" "</span>.<span class="vs-module">join</span>([<span class="vs-parameter">text</span> <span class="vs-keyword">for</span> <span class="vs-parameter">_</span>, <span class="vs-parameter">text</span> <span class="vs-keyword">in</span> <span class="vs-parameter">transcriptions</span>])</span>
+<span class="line">    <span class="vs-parameter">prompt_template</span> = <span class="vs-module">PromptTemplate</span>(</span>
+<span class="line">        <span class="vs-parameter">input_variables</span>=[<span class="vs-string">"text"</span>], </span>
+<span class="line">        <span class="vs-parameter">template</span>=<span class="vs-string">"""</span></span>
+<span class="line"><span class="vs-string">        forget the timestamps in the meeting text below and summarize the text stating what the meeting was about:</span></span>
+<span class="line"><span class="vs-string">        {text}</span></span>
+<span class="line"><span class="vs-string">        </span></span>
+<span class="line"><span class="vs-string">        Summary: </span></span>
+<span class="line"><span class="vs-string">        """</span></span>
+<span class="line">    )</span>
+<span class="line">    <span class="vs-parameter">llms</span>= <span class="vs-module">ChatGoogleGenerativeAI</span>( <span class="vs-parameter">model</span>=<span class="vs-string">"gemini-1.5-flash"</span>,</span>
+<span class="line">        <span class="vs-parameter">google_api_key</span>=<span class="vs-parameter">apikey</span>,</span>
+<span class="line">        <span class="vs-parameter">temperature</span>=<span class="vs-number">0.5</span>,</span>
+<span class="line">        <span class="vs-parameter">max_retries</span>=<span class="vs-number">3</span>)</span>
+<span class="line">    </span>
+<span class="line">    <span class="vs-parameter">chain</span> = <span class="vs-parameter">prompt_template</span> | <span class="vs-parameter">llms</span></span>
+<span class="line">    </span>
+<span class="line">    <span class="vs-parameter">response</span> = <span class="vs-parameter">chain</span>.<span class="vs-module">invoke</span>({<span class="vs-string">"text"</span>:<span class="vs-parameter">text</span>})</span>
+<span class="line">    </span>
+<span class="line">    <span class="vs-keyword">return</span> <span class="vs-parameter">response</span>.<span class="vs-parameter">content</span></span></pre>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="explanation-box mt-4">
+                            <h4 class="font-bold mb-2">AI-Powered Summarization:</h4>
+                            <p class="line-explanation"><span class="font-bold">Gemini AI Integration:</span> Uses Google's Gemini 1.5 Flash model for fast, accurate summarization.</p>
+                            <p class="line-explanation"><span class="font-bold">Prompt Engineering:</span> Carefully crafted prompt to ignore timestamps and focus on meeting content.</p>
+                            <p class="line-explanation"><span class="font-bold">Temperature Control:</span> Balanced creativity (0.5) for natural yet focused summaries.</p>
+                            <p class="line-explanation"><span class="font-bold">Error Handling:</span> Includes fallback for cases with no transcribed speech.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-center">
+                        <div class="report-preview">
+                            <div class="report-header">EngageTrack Session Report</div>
+                            <div class="report-content">
+                                <p><strong>Total Events:</strong> 42</p>
+                                <p><strong>Total Transcriptions:</strong> 18</p>
+                                <div class="report-graph"></div>
+                                <table class="report-table">
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Event</th>
+                                    </tr>
+                                    <tr>
+                                        <td>10:05:12</td>
+                                        <td>Focused</td>
+                                    </tr>
+                                    <tr>
+                                        <td>10:07:34</td>
+                                        <td>Distracted</td>
+                                    </tr>
+                                    <tr>
+                                        <td>10:08:15</td>
+                                        <td>Hand Raised</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional code sections would follow the same pattern -->
+            
+        </div>
+    </section>
+    
+    <!-- Tech Stack Section -->
+    <section id="tech-stack" class="py-20 px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Technology <span class="gradient-text">Stack</span></h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-blue-500 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-calculator text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">OpenCV</h3>
+                    <p class="text-sm">Computer vision operations</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-green-500 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-chart-line text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Matplotlib</h3>
+                    <p class="text-sm">Data visualization</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-red-500 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-file-pdf text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">ReportLab</h3>
+                    <p class="text-sm">PDF generation</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-yellow-500 rounded-full flex items-center justify-center mb-4">
+                        <i class="fab fa-google text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Gemini AI</h3>
+                    <p class="text-sm">AI summarization</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-purple-500 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-link text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">LangChain</h3>
+                    <p class="text-sm">AI workflow orchestration</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-indigo-500 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-database text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">NumPy</h3>
+                    <p class="text-sm">Numerical computations</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-pink-500 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-table text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">CSV</h3>
+                    <p class="text-sm">Data export</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-teal-500 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-cogs text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Python Stdlib</h3>
+                    <p class="text-sm">Core utilities</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="py-12 px-8 text-center bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-center mb-6">
+                <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-4">
+                    <i class="fas fa-tools text-white"></i>
+                </div>
+            </div>
+            
+            <p class="mb-6">Utility functions and report generation for EngageTrack</p>
+            
+            <div class="flex justify-center space-x-6 mb-6">
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-github"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-discord"></i></a>
+            </div>
+            
+            <p class="text-sm">© 2025 EngageTrack. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Initialize particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#6366f1" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#6366f1",
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                }
+            },
+            retina_detect: true
+        });
+        
+        // Interactive elements
+        document.querySelectorAll('.interactive-element').forEach(element => {
+            element.addEventListener('click', function() {
+                this.classList.toggle('bg-indigo-900');
+            });
+        });
+        
+        // Animate report preview
+        const reportPreview = document.querySelector('.report-preview');
+        if (reportPreview) {
+            reportPreview.style.animation = 'floating 4s infinite';
+        }
+    </script>
+    <style>
+    /* === Floating Back Button Styles === */
+    .bottom-back-btn {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 26px;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(6px);
+    }
+
+    .bottom-back-btn:hover {
+        background: linear-gradient(135deg, #4f46e5, #4338ca);
+        transform: translateY(-6px) scale(1.08);
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.6);
+    }
+
+    .bottom-back-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Pulse Animation */
+    .bottom-back-btn.pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.6);
+        }
+        70% {
+            box-shadow: 0 0 0 18px rgba(99, 102, 241, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .bottom-back-btn {
+            width: 55px;
+            height: 55px;
+            font-size: 22px;
+            bottom: 20px;
+            right: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .bottom-back-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            bottom: 15px;
+            right: 15px;
+        }
+    }
+</style>
+
+<!-- Floating Back Button -->
+<button class="bottom-back-btn pulse" id="backBtn">
+    <i class="fas fa-arrow-left"></i>
+</button>
+
+<script>
+    const backBtn = document.getElementById('backBtn');
+
+    // Back functionality with fade-out
+    function goBack() {
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => window.history.back(), 300);
+    }
+
+    backBtn.addEventListener('click', goBack);
+
+    // Page load fade-in
+    window.addEventListener('load', () => {
+        document.body.style.opacity = '1';
+        document.body.style.transition = 'opacity 0.5s ease';
+    });
+
+    // Press ESC key to go back
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') goBack();
+    });
+
+    // Scroll effect (button shrinks slightly)
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 100) {
+            backBtn.style.transform = 'scale(0.9)';
+        } else {
+            backBtn.style.transform = 'scale(1)';
+        }
+    });
+</script>
+
+</body>
+</html>

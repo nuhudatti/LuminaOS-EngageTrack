@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EngageTrack - Content Script Explained</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --accent: #f97316;
+            --vs-bg: #1e1e1e;
+            --vs-header: #2d2d2d;
+            --vs-tab: #252526;
+            --vs-tab-active: #1e1e1e;
+            --vs-text: #d4d4d4;
+            --vs-keyword: #569cd6;
+            --vs-function: #dcdcaa;
+            --vs-string: #ce9178;
+            --vs-comment: #6a9955;
+            --vs-number: #b5cea8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            background-color: #0f172a;
+            overflow-x: hidden;
+        }
+        
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #6366f1, #06b6d4, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: gradient 5s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 15px); }
+            100% { transform: translate(0, -0px); }
+        }
+        
+        .hologram {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hologram::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0.1), rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+            transform: rotate(45deg);
+            animation: shine 3s infinite linear;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        
+        /* VS Code themed code blocks */
+        .vs-code-block {
+            background-color: var(--vs-bg);
+            color: var(--vs-text);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin: 1.5rem 0;
+        }
+        
+        .vs-header {
+            background-color: var(--vs-header);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        
+        .vs-content {
+            padding: 0;
+            overflow: auto;
+        }
+        
+        .vs-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            counter-reset: line;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .vs-code pre {
+            padding: 16px;
+            margin: 0;
+        }
+        
+        .vs-code .line {
+            display: block;
+            min-height: 1.2em;
+        }
+        
+        .vs-code .line::before {
+            counter-increment: line;
+            content: counter(line);
+            display: inline-block;
+            width: 40px;
+            padding-right: 16px;
+            margin-right: 16px;
+            color: #6e7681;
+            text-align: right;
+            border-right: 1px solid #404040;
+        }
+        
+        .vs-keyword { color: var(--vs-keyword); }
+        .vs-function { color: var(--vs-function); }
+        .vs-string { color: var(--vs-string); }
+        .vs-comment { color: var(--vs-comment); font-style: italic; }
+        .vs-number { color: var(--vs-number); }
+        .vs-operator { color: #d4d4d4; }
+        .vs-parameter { color: #9cdcfe; }
+        .vs-module { color: #4ec9b0; }
+        
+        .explanation-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid #6366f1;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .tech-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 24px;
+            margin-right: 1rem;
+        }
+        
+        .component-section {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .line-explanation {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-left: 3px solid #6366f1;
+        }
+        
+        .ui-preview {
+            position: relative;
+            width: 300px;
+            height: 500px;
+            margin: 0 auto;
+            background: rgba(17, 24, 39, 0.95);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .ui-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            text-align: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .ui-metric {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .ui-metric-label {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 5px;
+        }
+        
+        .ui-metric-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 8px;
+        }
+        
+        .ui-metric-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .ui-metric-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #8b5cf6, #ec4899);
+        }
+        
+        .ui-activity {
+            padding: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .ui-activity-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 12px;
+            color: white;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .ui-activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .ui-activity-icon {
+            margin-right: 8px;
+            width: 16px;
+            color: #8b5cf6;
+        }
+        
+        .ui-controls {
+            padding: 15px;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .ui-button {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .ui-button-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .ui-button-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .vs-code {
+                font-size: 12px;
+            }
+            
+            .tech-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                margin-right: 0.5rem;
+            }
+            
+            .ui-preview {
+                width: 250px;
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-200">
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-opacity-90 bg-gray-900 backdrop-filter backdrop-blur-lg py-4 px-8 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-3">
+                <i class="fas fa-code text-white"></i>
+            </div>
+            <span class="text-xl font-bold gradient-text">EngageTrack Content Script</span>
+        </div>
+        
+        <div class="hidden md:flex space-x-8">
+            <a href="#overview" class="hover:text-indigo-400 transition">Overview</a>
+            <a href="#class" class="hover:text-indigo-400 transition">Class Structure</a>
+            <a href="#ui" class="hover:text-indigo-400 transition">UI Components</a>
+            <a href="#api" class="hover:text-indigo-400 transition">API Integration</a>
+        </div>
+        
+        <a href="./Download/content.js" download class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg transition">
+            <i class="fas fa-download mr-2"></i> Get Code
+        </a>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-8 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold mb-6">
+            <span class="gradient-text">content.js</span> Deep Dive
+        </h1>
+        <p class="text-xl md:text-2xl max-w-3xl mx-auto mb-10">
+            The client-side implementation that brings EngageTrack's analytics directly into your meeting platforms.
+        </p>
+        
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-gray-900 bg-opacity-80 rounded-2xl p-8 text-left">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold">Content Script Engine</h3>
+                        <p class="text-gray-400">Real-time UI injection and screen capture for meeting platforms</p>
+                    </div>
+                    <div class="flex">
+                        <div class="pulse w-4 h-4 bg-red-500 rounded-full mr-2"></div>
+                        <div class="w-4 h-4 bg-yellow-500 rounded-full mr-2"></div>
+                        <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-800 p-6 rounded-lg">
+                    <p class="text-green-400">$ content.js injected into meeting platform</p>
+                    <p class="text-gray-400">Initializing EngageTrack UI overlay...</p>
+                    <p class="text-gray-400">Connecting to local analytics server...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Overview Section -->
+    <section id="overview" class="py-20 px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Content Script <span class="gradient-text">Overview</span></h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-16">
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-cogs mr-3 text-indigo-400"></i> What Does It Do?
+                    </h3>
+                    <p class="mb-4">The <code class="bg-gray-700 px-2 py-1 rounded">content.js</code> file is responsible for:</p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Injecting the EngageTrack UI into meeting platforms</li>
+                        <li>Capturing screen content for analysis</li>
+                        <li>Communicating with the local analytics server</li>
+                        <li>Displaying real-time engagement metrics</li>
+                        <li>Managing session lifecycle (start/stop)</li>
+                        <li>Handling user interactions</li>
+                    </ul>
+                </div>
+                
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-layer-group mr-3 text-indigo-400"></i> Architecture
+                    </h3>
+                    <p class="mb-4">The content script follows a structured class-based approach:</p>
+                    <div class="component-section">
+                        <h4 class="font-bold text-indigo-300">EngageTrackExtension Class</h4>
+                        <p>Main class that orchestrates all functionality</p>
+                    </div>
+                    <div class="component-section">
+                        <h4 class="font-bold text-indigo-300">UI Management</h4>
+                        <p>Dynamic UI creation and styling injection</p>
+                    </div>
+                    <div class="component-section">
+                        <h4 class="font-bold text-indigo-300">API Communication</h4>
+                        <p>REST API integration with local server</p>
+                    </div>
+                    <div class="component-section">
+                        <h4 class="font-bold text-indigo-300">Screen Capture</h4>
+                        <p>MediaDevices API for screen recording</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Class Structure Section -->
+    <section id="class" class="py-20 px-8 bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Class <span class="gradient-text">Structure</span></h2>
+            
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-code mr-3 text-indigo-400"></i> EngageTrackExtension Class
+                </h3>
+                
+                <div class="vs-code-block">
+                    <div class="vs-header">
+                        <span>content.js - Class Definition</span>
+                    </div>
+                    <div class="vs-content">
+                        <div class="vs-code">
+                            <pre><span class="line"><span class="vs-comment">// Professional EngageTrack Chrome Extension</span></span>
+<span class="line"><span class="vs-keyword">class</span> <span class="vs-module">EngageTrackExtension</span> {</span>
+<span class="line">    <span class="vs-keyword">constructor</span>() {</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">isCapturing</span> = <span class="vs-keyword">false</span>;</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">isExpanded</span> = <span class="vs-keyword">false</span>;</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">video</span> = <span class="vs-keyword">null</span>;</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">canvas</span> = <span class="vs-keyword">null</span>;</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">ctx</span> = <span class="vs-keyword">null</span>;</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">processInterval</span> = <span class="vs-keyword">null</span>;</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">serverStatus</span> = <span class="vs-string">'disconnected'</span>;</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">activities</span> = [<span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>];</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">events</span> = [];</span>
+<span class="line">        </span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-function">initUI</span>();</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-function">checkServerConnection</span>();</span>
+<span class="line">    }</span>
+<span class="line"></span>
+<span class="line">    <span class="vs-function">initUI</span>() {</span>
+<span class="line">        <span class="vs-comment">// Create and inject the UI</span></span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">uiElement</span> = <span class="vs-module">document</span>.<span class="vs-function">createElement</span>(<span class="vs-string">'div'</span>);</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">uiElement</span>.<span class="vs-parameter">id</span> = <span class="vs-string">'engagetrack-extension'</span>;</span>
+<span class="line">        <span class="vs-parameter">this</span>.<span class="vs-parameter">uiElement</span>.<span class="vs-parameter">innerHTML</span> = <span class="vs-string">`</span></span>
+<span class="line"><span class="vs-string">            &lt;div class="et-container </span><span class="vs-parameter">${</span><span class="vs-parameter">this</span>.<span class="vs-parameter">isExpanded</span><span class="vs-parameter">}</span><span class="vs-string"> ? 'expanded' : 'collapsed'}"&gt;</span></span>
+<span class="line"><span class="vs-string">                &lt;div class="et-main-button" id="et-toggle-button"&gt;</span></span>
+<span class="line"><span class="vs-string">                    &lt;i class="fas fa-brain"&gt;&lt;/i&gt;</span></span>
+<span class="line"><span class="vs-string">                &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                </span></span>
+<span class="line"><span class="vs-string">                &lt;div class="et-expanded-content"&gt;</span></span>
+<span class="line"><span class="vs-string">                    &lt;div class="et-header"&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;div class="et-logo"&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;i class="fas fa-brain"&gt;&lt;/i&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;span&gt;EngageTrack&lt;/span&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;div class="et-status"&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;span class="et-status-indicator et-status-inactive"&gt;&lt;/span&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;span class="et-status-text"&gt;Not connected&lt;/span&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                    &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                    </span></span>
+<span class="line"><span class="vs-string">                    &lt;div class="et-metrics"&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;div class="et-metric"&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;div class="et-metric-label"&gt;Attention&lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;div class="et-metric-value" id="et-attention-value"&gt;N/A&lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;div class="et-metric-bar"&gt;</span></span>
+<span class="line"><span class="vs-string">                                &lt;div class="et-metric-fill" id="et-attention-bar" style="width: 0%"&gt;&lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                        </span></span>
+<span class="line"><span class="vs-string">                        &lt;div class="et-metric"&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;div class="et-metric-label"&gt;Focus&lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;div class="et-metric-value" id="et-fatigue-value"&gt;N/A&lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;div class="et-metric-bar"&gt;</span></span>
+<span class="line"><span class="vs-string">                                &lt;div class="et-metric-fill" id="et-fatigue-bar" style="width: 0%"&gt;&lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                        </span></span>
+<span class="line"><span class="vs-string">                        &lt;div class="et-metric"&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;div class="et-metric-label"&gt;Engagement&lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;div class="et-metric-value" id="et-hand-value"&gt;N/A&lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;div class="et-metric-bar"&gt;</span></span>
+<span class="line"><span class="vs-string">                                &lt;div class="et-metric-fill" id="et-hand-bar" style="width: 0%"&gt;&lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                    &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                    </span></span>
+<span class="line"><span class="vs-string">                    &lt;div class="et-activity"&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;div class="et-activity-title"&gt;Live Feedback&lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;div class="et-activity-list" id="et-activity-list"&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;div class="et-activity-item"&gt;</span></span>
+<span class="line"><span class="vs-string">                                &lt;i class="fas fa-info-circle"&gt;&lt;/i&gt;</span></span>
+<span class="line"><span class="vs-string">                                &lt;span&gt;Ready to start analysis&lt;/span&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                    &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string"></span></span>
+<span class="line"><span class="vs-string">                    &lt;div class="et-controls"&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;button class="et-btn et-btn-primary" id="et-start-btn"&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;i class="fas fa-play"&gt;&lt;/i&gt; Start Session</span></span>
+<span class="line"><span class="vs-string">                        &lt;/button&gt;</span></span>
+<span class="line"><span class="vs-string">                        &lt;button class="et-btn et-btn-danger" id="et-end-btn" style="display: none;"&gt;</span></span>
+<span class="line"><span class="vs-string">                            &lt;i class="fas fa-stop"&gt;&lt;/i&gt; End Session</span></span>
+<span class="line"><span class="vs-string">                        &lt;/button&gt;</span></span>
+<span class="line"><span class="vs-string">                    &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">                &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">            &lt;/div&gt;</span></span>
+<span class="line"><span class="vs-string">        `</span>;</span>
+<span class="line">        <span class="vs-module">document</span>.<span class="vs-parameter">body</span>.<span class="vs-function">appendChild</span>(<span class="vs-parameter">this</span>.<span class="vs-parameter">uiElement</span>);</span></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box">
+                    <h4 class="font-bold mb-2">Class Structure Details:</h4>
+                    <p class="line-explanation"><span class="font-bold">State Management:</span> Tracks capturing status, UI state, and server connection.</p>
+                    <p class="line-explanation"><span class="font-bold">DOM Elements:</span> References to video, canvas, and context for screen capture.</p>
+                    <p class="line-explanation"><span class="font-bold">Activity Tracking:</span> Arrays for storing engagement metrics and events.</p>
+                    <p class="line-explanation"><span class="font-bold">Automatic Initialization:</span> Constructor calls initUI() and checkServerConnection().</p>
+                </div>
+            </div>
+            
+            <div id="ui" class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-paint-brush mr-3 text-indigo-400"></i> UI Components
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <div class="vs-code-block">
+                            <div class="vs-header">
+                                <span>content.js - UI Initialization</span>
+                            </div>
+                            <div class="vs-content">
+                                <div class="vs-code">
+                                    <pre><span class="line"><span class="vs-function">initUI</span>() {</span>
+<span class="line">    <span class="vs-comment">// Create and inject the UI</span></span>
+<span class="line">    <span class="vs-parameter">this</span>.<span class="vs-parameter">uiElement</span> = <span class="vs-module">document</span>.<span class="vs-function">createElement</span>(<span class="vs-string">'div'</span>);</span>
+<span class="line">    <span class="vs-parameter">this</span>.<span class="vs-parameter">uiElement</span>.<span class="vs-parameter">id</span> = <span class="vs-string">'engagetrack-extension'</span>;</span>
+<span class="line">    <span class="vs-parameter">this</span>.<span class="vs-parameter">uiElement</span>.<span class="vs-parameter">innerHTML</span> = <span class="vs-string">`...`</span>;</span>
+<span class="line">    <span class="vs-module">document</span>.<span class="vs-parameter">body</span>.<span class="vs-function">appendChild</span>(<span class="vs-parameter">this</span>.<span class="vs-parameter">uiElement</span>);</span>
+<span class="line">    </span>
+<span class="line">    <span class="vs-comment">// Add Font Awesome if not already loaded</span></span>
+<span class="line">    <span class="vs-keyword">if</span> (!<span class="vs-module">document</span>.<span class="vs-function">querySelector</span>(<span class="vs-string">'#font-awesome-css'</span>)) {</span>
+<span class="line">        <span class="vs-keyword">const</span> <span class="vs-parameter">faLink</span> = <span class="vs-module">document</span>.<span class="vs-function">createElement</span>(<span class="vs-string">'link'</span>);</span>
+<span class="line">        <span class="vs-parameter">faLink</span>.<span class="vs-parameter">id</span> = <span class="vs-string">'font-awesome-css'</span>;</span>
+<span class="line">        <span class="vs-parameter">faLink</span>.<span class="vs-parameter">rel</span> = <span class="vs-string">'stylesheet'</span>;</span>
+<span class="line">        <span class="vs-parameter">faLink</span>.<span class="vs-parameter">href</span> = <span class="vs-string">'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'</span>;</span>
+<span class="line">        <span class="vs-module">document</span>.<span class="vs-parameter">head</span>.<span class="vs-function">appendChild</span>(<span class="vs-parameter">faLink</span>);</span>
+<span class="line">    }</span>
+<span class="line">    </span>
+<span class="line">    <span class="vs-comment">// Add our styles</span></span>
+<span class="line">    <span class="vs-parameter">this</span>.<span class="vs-function">injectStyles</span>();</span>
+<span class="line">    </span>
+<span class="line">    <span class="vs-comment">// Set up event listeners</span></span>
+<span class="line">    <span class="vs-parameter">this</span>.<span class="vs-function">setupEventListeners</span>();</span>
+<span class="line">}</span></pre>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="explanation-box mt-4">
+                            <h4 class="font-bold mb-2">UI Initialization Details:</h4>
+                            <p class="line-explanation"><span class="font-bold">Dynamic Injection:</span> Creates and injects UI elements into the DOM</p>
+                            <p class="line-explanation"><span class="font-bold">External Resources:</span> Dynamically loads Font Awesome for icons</p>
+                            <p class="line-explanation"><span class="font-bold">CSS Injection:</span> Injects styles directly into the page</p>
+                            <p class="line-explanation"><span class="font-bold">Event Setup:</span> Configures all interactive elements</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-center">
+                        <div class="ui-preview">
+                            <div class="ui-header">
+                                EngageTrack
+                            </div>
+                            <div class="ui-metric">
+                                <div class="ui-metric-label">Attention</div>
+                                <div class="ui-metric-value">Focused</div>
+                                <div class="ui-metric-bar">
+                                    <div class="ui-metric-fill" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div class="ui-metric">
+                                <div class="ui-metric-label">Focus</div>
+                                <div class="ui-metric-value">Normal</div>
+                                <div class="ui-metric-bar">
+                                    <div class="ui-metric-fill" style="width: 30%"></div>
+                                </div>
+                            </div>
+                            <div class="ui-metric">
+                                <div class="ui-metric-label">Engagement</div>
+                                <div class="ui-metric-value">Hand Raised</div>
+                                <div class="ui-metric-bar">
+                                    <div class="ui-metric-fill" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div class="ui-activity">
+                                <div class="ui-activity-item">
+                                    <i class="fas fa-hand-paper ui-activity-icon"></i>
+                                    <span>Hand Raised</span>
+                                </div>
+                                <div class="ui-activity-item">
+                                    <i class="fas fa-eye ui-activity-icon"></i>
+                                    <span>Attention: Focused</span>
+                                </div>
+                                <div class="ui-activity-item">
+                                    <i class="fas fa-info-circle ui-activity-icon"></i>
+                                    <span>Session started</span>
+                                </div>
+                            </div>
+                            <div class="ui-controls">
+                                <div class="ui-button ui-button-primary">Start</div>
+                                <div class="ui-button ui-button-danger">Stop</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional code sections would follow the same pattern -->
+            
+        </div>
+    </section>
+    
+    <!-- API Integration Section -->
+    <section id="api" class="py-20 px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">API <span class="gradient-text">Integration</span></h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Server Communication</h4>
+                    <p class="text-sm mb-3">Real-time communication with the local analytics server.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">RESTful API:</span> Uses fetch API for HTTP requests
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Localhost:5000:</span> Communicates with the Flask server
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">JSON Data:</span> Sends and receives data in JSON format
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Error Handling:</span> Comprehensive error handling for network issues
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Screen Capture</h4>
+                    <p class="text-sm mb-3">Advanced screen capture using MediaDevices API.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">getDisplayMedia:</span> Captures screen content with user permission
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Canvas Processing:</span> Converts video frames to canvas for processing
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Base64 Encoding:</span> Converts images to base64 for API transmission
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">10 FPS Processing:</span> Optimized frame rate for performance
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Real-time Updates</h4>
+                    <p class="text-sm mb-3">Dynamic UI updates based on server responses.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">Metric Visualization:</span> Progress bars and color-coded values
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Activity Log:</span> Real-time event logging with timestamps
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Status Indicators:</span> Visual connection status feedback
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Smooth Animations:</span> CSS transitions for polished UX
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Session Management</h4>
+                    <p class="text-sm mb-3">Complete session lifecycle control.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">Start/Stop Control:</span> Full control over analysis sessions
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Report Generation:</span> Automated PDF report download
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Resource Cleanup:</span> Proper cleanup of media resources
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">State Persistence:</span> Maintains state across interactions
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="py-12 px-8 text-center bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-center mb-6">
+                <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-4">
+                    <i class="fas fa-code text-white"></i>
+                </div>
+            </div>
+            
+            <p class="mb-6">Client-side implementation for EngageTrack Chrome extension</p>
+            
+            <div class="flex justify-center space-x-6 mb-6">
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-github"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-discord"></i></a>
+            </div>
+            
+            <p class="text-sm">© 2025 EngageTrack. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Initialize particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#6366f1" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#6366f1",
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                }
+            },
+            retina_detect: true
+        });
+        
+        // Add interactive elements for UI preview
+        const uiButtons = document.querySelectorAll('.ui-button');
+        uiButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+    </script>
+    <style>
+    /* === Floating Back Button Styles === */
+    .bottom-back-btn {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 26px;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(6px);
+    }
+
+    .bottom-back-btn:hover {
+        background: linear-gradient(135deg, #4f46e5, #4338ca);
+        transform: translateY(-6px) scale(1.08);
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.6);
+    }
+
+    .bottom-back-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Pulse Animation */
+    .bottom-back-btn.pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.6);
+        }
+        70% {
+            box-shadow: 0 0 0 18px rgba(99, 102, 241, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .bottom-back-btn {
+            width: 55px;
+            height: 55px;
+            font-size: 22px;
+            bottom: 20px;
+            right: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .bottom-back-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            bottom: 15px;
+            right: 15px;
+        }
+    }
+</style>
+
+<!-- Floating Back Button -->
+<button class="bottom-back-btn pulse" id="backBtn">
+    <i class="fas fa-arrow-left"></i>
+</button>
+
+<script>
+    const backBtn = document.getElementById('backBtn');
+
+    // Back functionality with fade-out
+    function goBack() {
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => window.history.back(), 300);
+    }
+
+    backBtn.addEventListener('click', goBack);
+
+    // Page load fade-in
+    window.addEventListener('load', () => {
+        document.body.style.opacity = '1';
+        document.body.style.transition = 'opacity 0.5s ease';
+    });
+
+    // Press ESC key to go back
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') goBack();
+    });
+
+    // Scroll effect (button shrinks slightly)
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 100) {
+            backBtn.style.transform = 'scale(0.9)';
+        } else {
+            backBtn.style.transform = 'scale(1)';
+        }
+    });
+</script>
+
+</body>
+</html>

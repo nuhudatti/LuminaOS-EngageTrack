@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EngageTrack Learning Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-python.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --nitda-primary: #0C2340;
+            --nitda-secondary: #0072CE;
+            --nitda-accent: #00B2A9;
+            --nitda-light: #E5F0F7;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--nitda-light) 0%, #ffffff 100%);
+            min-height: 100vh;
+        }
+        
+        .header-bg {
+            background: linear-gradient(90deg, var(--nitda-primary) 0%, var(--nitda-secondary) 100%);
+        }
+        
+        .nitda-primary { background-color: var(--nitda-primary); }
+        .nitda-secondary { background-color: var(--nitda-secondary); }
+        .nitda-accent { background-color: var(--nitda-accent); }
+        
+        .code-line {
+            display: table-row;
+        }
+        
+        .line-number {
+            display: table-cell;
+            text-align: right;
+            padding-right: 1em;
+            user-select: none;
+            opacity: 0.5;
+            width: 40px;
+        }
+        
+        .line-content {
+            display: table-cell;
+            width: 100%;
+        }
+        
+        .explanation-container {
+            transition: all 0.3s ease;
+            max-height: 0;
+            overflow: hidden;
+        }
+        
+        .explanation-container.open {
+            max-height: 1000px;
+        }
+        
+        .file-structure {
+            border-right: 2px solid var(--nitda-primary);
+        }
+        
+        .file-item {
+            transition: all 0.2s ease;
+        }
+        
+        .file-item:hover {
+            background-color: rgba(12, 35, 64, 0.1);
+        }
+        
+        .vs-code-theme {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .folder-icon {
+            color: #90caf9;
+        }
+        
+        .file-icon {
+            color: #bb86fc;
+        }
+        
+        .python-icon {
+            color: #ffd845;
+        }
+        
+        .json-icon {
+            color: #ce9178;
+        }
+        
+        .js-icon {
+            color: #f7df1e;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="header-bg text-white py-4 px-6 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <img src="https://via.placeholder.com/50x50/0C2340/FFFFFF?text=NIT" alt="NITda Logo" class="h-12 w-12 rounded-lg">
+                <div>
+                    <h1 class="text-2xl font-bold">EngageTrack Learning Platform</h1>
+                    <p class="text-sm opacity-80">Master the codebase with interactive explanations</p>
+                </div>
+            </div>
+            <div class="flex space-x-4">
+                <button class="px-4 py-2 bg-white text-nitda-primary rounded-lg font-semibold hover:bg-opacity-90 transition">
+                    <i class="fas fa-book mr-2"></i>Documentation
+                </button>
+                <button class="px-4 py-2 bg-var-nitda-accent text-white rounded-lg font-semibold hover:bg-opacity-90 transition nitda-accent">
+                    <i class="fas fa-download mr-2"></i>Download Code
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 flex flex-col lg:flex-row">
+        <!-- Left Sidebar - File Structure -->
+        <div class="w-full lg:w-1/4 file-structure pr-4 mb-8 lg:mb-0">
+            <div class="bg-white rounded-lg shadow-lg p-4 sticky top-4">
+                <h2 class="text-xl font-bold text-nitda-primary mb-4 flex items-center">
+                    <i class="fas fa-folder-tree mr-2"></i> Project Structure
+                </h2>
+                
+                <div class="space-y-1">
+                    <!-- Root Folder -->
+                    <div class="file-item py-1 px-2 rounded cursor-pointer">
+                        <div class="flex items-center">
+                            <i class="fas fa-folder-open folder-icon mr-2"></i>
+                            <span class="font-medium">EngageTrack/</span>
+                        </div>
+                        
+                        <!-- Extension Folder -->
+                        <div class="pl-4 mt-1">
+                            <div class="file-item py-1 px-2 rounded cursor-pointer">
+                                <div class="flex items-center">
+                                    <i class="fas fa-folder folder-icon mr-2"></i>
+                                    <span class="font-medium">extension/</span>
+                                </div>
+                                
+                                <div class="pl-4 mt-1 space-y-1">
+                                    <div class="file-item py-1 px-2 rounded cursor-pointer flex items-center" onclick="showFile('manifest.json')">
+                                        <i class="fab fa-json json-icon mr-2"></i>
+                                        <span>manifest.json</span>
+                                    </div>
+                                    <div class="file-item py-1 px-2 rounded cursor-pointer flex items-center" onclick="showFile('content.js')">
+                                        <i class="fab fa-js-square js-icon mr-2"></i>
+                                        <span>content.js</span>
+                                    </div>
+                                    <div class="file-item py-1 px-2 rounded cursor-pointer flex items-center" onclick="showFile('background.js')">
+                                        <i class="fab fa-js-square js-icon mr-2"></i>
+                                        <span>background.js</span>
+                                    </div>
+                                    <div class="file-item py-1 px-2 rounded cursor-pointer flex items-center" onclick="showFile('popup.html')">
+                                        <i class="fas fa-code mr-2"></i>
+                                        <span>popup.html</span>
+                                    </div>
+                                    <div class="file-item py-1 px-2 rounded cursor-pointer flex items-center" onclick="showFile('popup.js')">
+                                        <i class="fab fa-js-square js-icon mr-2"></i>
+                                        <span>popup.js</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Python Files -->
+                            <div class="file-item py-1 px-2 rounded cursor-pointer flex items-center mt-2" onclick="showFile('app.py')">
+                                <i class="fab fa-python python-icon mr-2"></i>
+                                <span>app.py</span>
+                            </div>
+                            <div class="file-item py-1 px-2 rounded cursor-pointer flex items-center" onclick="showFile('engage_track_video.py')">
+                                <i class="fab fa-python python-icon mr-2"></i>
+                                <span>engage_track_video.py</span>
+                            </div>
+                            <div class="file-item py-1 px-2 rounded cursor-pointer flex items-center" onclick="showFile('engagement_logic.py')">
+                                <i class="fab fa-python python-icon mr-2"></i>
+                                <span>engagement_logic.py</span>
+                            </div>
+                            <div class="file-item py-1 px-2 rounded cursor-pointer flex items-center" onclick="showFile('utils.py')">
+                                <i class="fab fa-python python-icon mr-2"></i>
+                                <span>utils.py</span>
+                            </div>
+                            <div class="file-item py-1 px-2 rounded cursor-pointer flex items-center" onclick="showFile('config.py')">
+                                <i class="fab fa-python python-icon mr-2"></i>
+                                <span>config.py</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Project Info -->
+            <div class="bg-white rounded-lg shadow-lg p-4 mt-6">
+                <h2 class="text-xl font-bold text-nitda-primary mb-4">
+                    <i class="fas fa-info-circle mr-2"></i> Project Overview
+                </h2>
+                <p class="text-gray-700 mb-3">
+                    EngageTrack is a Chrome extension that tracks user engagement during video conferences by analyzing facial expressions and body language.
+                </p>
+                <div class="flex items-center mb-2">
+                    <span class="font-semibold mr-2">Tech Stack:</span>
+                    <span>Python, Flask, JavaScript, MediaPipe, Tailwind CSS</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="font-semibold mr-2">Use Case:</span>
+                    <span>Online meeting engagement analytics</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Content - Code Display -->
+        <div class="w-full lg:w-3/4 pl-0 lg:pl-8">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-nitda-primary" id="current-file">
+                        <i class="fab fa-python python-icon mr-2"></i> app.py
+                    </h2>
+                    <div class="flex space-x-2">
+                        <button class="px-4 py-2 bg-nitda-primary text-white rounded-lg font-semibold hover:bg-opacity-90 transition flex items-center">
+                            <i class="fas fa-play-circle mr-2"></i> Run Code
+                        </button>
+                        <button class="px-4 py-2 bg-nitda-secondary text-white rounded-lg font-semibold hover:bg-opacity-90 transition flex items-center">
+                            <i class="fas fa-download mr-2"></i> Export
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Code Display Area -->
+                <div class="vs-code-theme p-4 rounded-lg mb-6">
+                    <pre><code class="language-python" id="code-display"># Flask server for EngageTrack
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+import base64
+import cv2
+import numpy as np
+from engage_track_video import process_frame
+from engagement_logic import analyze_engagement
+from utils import generate_report
+import logging
+
+# Initialize Flask app
+app = Flask(__name__)
+CORS(app)  # Enable Cross-Origin Resource Sharing
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+@app.route('/')
+def home():
+    return jsonify({"status": "EngageTrack server is running"})
+
+@app.route('/process_frame', methods=['POST'])
+def process_frame_route():
+    try:
+        # Get base64 image from request
+        data = request.get_json()
+        image_data = data['image'].split(',')[1]
+        nparr = np.frombuffer(base64.b64decode(image_data), np.uint8)
+        frame = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+        
+        # Process the frame
+        results = process_frame(frame)
+        
+        # Analyze engagement
+        engagement_data = analyze_engagement(results)
+        
+        return jsonify({
+            "status": "success",
+            "engagement": engagement_data
+        })
+    except Exception as e:
+        logger.error(f"Error processing frame: {str(e)}")
+        return jsonify({"status": "error", "message": str(e)})
+
+@app.route('/generate_report', methods=['POST'])
+def generate_report_route():
+    try:
+        data = request.get_json()
+        report_data = data['report_data']
+        report_path = generate_report(report_data)
+        
+        return jsonify({
+            "status": "success",
+            "report_path": report_path
+        })
+    except Exception as e:
+        logger.error(f"Error generating report: {str(e)}")
+        return jsonify({"status": "error", "message": str(e)})
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)</code></pre>
+                </div>
+                
+                <!-- Explanation Section -->
+                <div class="bg-nitda-light p-4 rounded-lg">
+                    <h3 class="text-xl font-bold text-nitda-primary mb-4 flex items-center">
+                        <i class="fas fa-chalkboard-teacher mr-2"></i> Code Explanation
+                    </h3>
+                    
+                    <div class="mb-4">
+                        <button id="explain-btn" class="w-full py-3 bg-nitda-secondary text-white rounded-lg font-semibold text-left px-4 flex justify-between items-center">
+                            <span>Click to Explain Each Section</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="explanation-container" id="explanation-container">
+                        <!-- Explanation content will be dynamically inserted here -->
+                        <div class="mb-4 p-4 bg-white rounded-lg shadow">
+                            <h4 class="font-bold text-nitda-primary mb-2">1. Import Statements</h4>
+                            <p class="text-gray-700">These lines import all necessary libraries and modules:</p>
+                            <ul class="list-disc pl-5 mt-2 text-gray-700">
+                                <li><code class="bg-gray-100 p-1 rounded">flask</code>: Web framework for creating API endpoints</li>
+                                <li><code class="bg-gray-100 p-1 rounded">flask_cors</code>: Handles Cross-Origin Resource Sharing for browser requests</li>
+                                <li><code class="bg-gray-100 p-1 rounded">base64</code>: Decodes images sent from the browser</li>
+                                <li><code class="bg-gray-100 p-1 rounded">cv2</code>: OpenCV for image processing</li>
+                                <li><code class="bg-gray-100 p-1 rounded">numpy</code>: Numerical operations on image data</li>
+                                <li><code class="bg-gray-100 p-1 rounded">engage_track_video</code>: Custom module for processing video frames</li>
+                                <li><code class="bg-gray-100 p-1 rounded">engagement_logic</code>: Custom module for engagement analysis</li>
+                                <li><code class="bg-gray-100 p-1 rounded">utils</code>: Utility functions for report generation</li>
+                                <li><code class="bg-gray-100 p-1 rounded">logging</code>: For recording application events and errors</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mb-4 p-4 bg-white rounded-lg shadow">
+                            <h4 class="font-bold text-nitda-primary mb-2">2. Flask App Initialization</h4>
+                            <p class="text-gray-700">Creates the Flask application instance and enables CORS to allow requests from the Chrome extension.</p>
+                            <p class="text-gray-700 mt-2"><code class="bg-gray-100 p-1 rounded">CORS(app)</code> allows the extension running in the browser to communicate with this server.</p>
+                        </div>
+                        
+                        <div class="mb-4 p-4 bg-white rounded-lg shadow">
+                            <h4 class="font-bold text-nitda-primary mb-2">3. Logging Configuration</h4>
+                            <p class="text-gray-700">Sets up logging to record information and errors, which is essential for debugging and monitoring the application.</p>
+                        </div>
+                        
+                        <div class="mb-4 p-4 bg-white rounded-lg shadow">
+                            <h4 class="font-bold text-nitda-primary mb-2">4. Home Route</h4>
+                            <p class="text-gray-700">Simple endpoint that returns a status message, useful for checking if the server is running.</p>
+                        </div>
+                        
+                        <div class="mb-4 p-4 bg-white rounded-lg shadow">
+                            <h4 class="font-bold text-nitda-primary mb-2">5. Frame Processing Route</h4>
+                            <p class="text-gray-700">This endpoint:</p>
+                            <ol class="list-decimal pl-5 mt-2 text-gray-700">
+                                <li>Receives a base64-encoded image from the Chrome extension</li>
+                                <li>Decodes the image into a format OpenCV can process</li>
+                                <li>Calls the <code class="bg-gray-100 p-1 rounded">process_frame</code> function to analyze the frame</li>
+                                <li>Uses <code class="bg-gray-100 p-1 rounded">analyze_engagement</code> to interpret the results</li>
+                                <li>Returns engagement data as JSON</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="mb-4 p-4 bg-white rounded-lg shadow">
+                            <h4 class="font-bold text-nitda-primary mb-2">6. Report Generation Route</h4>
+                            <p class="text-gray-700">Endpoint that takes engagement data and generates a comprehensive PDF report with visualizations.</p>
+                        </div>
+                        
+                        <div class="mb-4 p-4 bg-white rounded-lg shadow">
+                            <h4 class="font-bold text-nitda-primary mb-2">7. Main Block</h4>
+                            <p class="text-gray-700">Starts the Flask development server on all interfaces (0.0.0.0) at port 5000 with debugging enabled.</p>
+                            <p class="text-gray-700 mt-2">Note: In production, you would use a production WSGI server like Waitress or Gunicorn instead of Flask's built-in server.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="nitda-primary text-white py-6 mt-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h3 class="text-xl font-bold">EngageTrack Learning Platform</h3>
+                    <p class="text-nitda-light">Master the codebase with interactive explanations</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-white hover:text-nitda-accent transition">
+                        <i class="fab fa-github fa-2x"></i>
+                    </a>
+                    <a href="#" class="text-white hover:text-nitda-accent transition">
+                        <i class="fab fa-twitter fa-2x"></i>
+                    </a>
+                    <a href="#" class="text-white hover:text-nitda-accent transition">
+                        <i class="fab fa-linkedin fa-2x"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="border-t border-nitda-secondary mt-6 pt-6 text-sm text-center">
+                <p>&copy; 2023 NITda/NCAIR. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Function to show file content (simplified for demo)
+        function showFile(filename) {
+            const fileTitle = document.getElementById('current-file');
+            const codeDisplay = document.getElementById('code-display');
+            
+            // Update file title
+            if (filename.endsWith('.py')) {
+                fileTitle.innerHTML = `<i class="fab fa-python python-icon mr-2"></i> ${filename}`;
+            } else if (filename.endsWith('.js')) {
+                fileTitle.innerHTML = `<i class="fab fa-js-square js-icon mr-2"></i> ${filename}`;
+            } else if (filename.endsWith('.json')) {
+                fileTitle.innerHTML = `<i class="fab fa-json json-icon mr-2"></i> ${filename}`;
+            } else {
+                fileTitle.innerHTML = `<i class="fas fa-code mr-2"></i> ${filename}`;
+            }
+            
+            // For demo purposes, we'll just show a message
+            // In a real implementation, you would fetch the actual file content
+            codeDisplay.textContent = `// Content of ${filename} would be displayed here\n// This is a demonstration of the file viewer functionality`;
+            
+            // Re-highlight syntax
+            Prism.highlightAll();
+        }
+        
+        // Toggle explanation section
+        document.getElementById('explain-btn').addEventListener('click', function() {
+            const explanationContainer = document.getElementById('explanation-container');
+            const chevron = this.querySelector('i');
+            
+            explanationContainer.classList.toggle('open');
+            
+            if (explanationContainer.classList.contains('open')) {
+                chevron.classList.remove('fa-chevron-down');
+                chevron.classList.add('fa-chevron-up');
+                this.querySelector('span').textContent = 'Hide Explanations';
+            } else {
+                chevron.classList.remove('fa-chevron-up');
+                chevron.classList.add('fa-chevron-down');
+                this.querySelector('span').textContent = 'Click to Explain Each Section';
+            }
+        });
+        
+        // Initialize with explanations closed
+        document.getElementById('explanation-container').classList.remove('open');
+    </script>
+</body>
+</html>

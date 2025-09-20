@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EngageTrack - Manifest Explained</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --accent: #f97316;
+            --vs-bg: #1e1e1e;
+            --vs-header: #2d2d2d;
+            --vs-tab: #252526;
+            --vs-tab-active: #1e1e1e;
+            --vs-text: #d4d4d4;
+            --vs-keyword: #569cd6;
+            --vs-function: #dcdcaa;
+            --vs-string: #ce9178;
+            --vs-comment: #6a9955;
+            --vs-number: #b5cea8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            background-color: #0f172a;
+            overflow-x: hidden;
+        }
+        
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #6366f1, #06b6d4, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: gradient 5s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 15px); }
+            100% { transform: translate(0, -0px); }
+        }
+        
+        .hologram {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hologram::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0.1), rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+            transform: rotate(45deg);
+            animation: shine 3s infinite linear;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        
+        /* VS Code themed code blocks */
+        .vs-code-block {
+            background-color: var(--vs-bg);
+            color: var(--vs-text);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin: 1.5rem 0;
+        }
+        
+        .vs-header {
+            background-color: var(--vs-header);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        
+        .vs-content {
+            padding: 0;
+            overflow: auto;
+        }
+        
+        .vs-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            counter-reset: line;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .vs-code pre {
+            padding: 16px;
+            margin: 0;
+        }
+        
+        .vs-code .line {
+            display: block;
+            min-height: 1.2em;
+        }
+        
+        .vs-code .line::before {
+            counter-increment: line;
+            content: counter(line);
+            display: inline-block;
+            width: 40px;
+            padding-right: 16px;
+            margin-right: 16px;
+            color: #6e7681;
+            text-align: right;
+            border-right: 1px solid #404040;
+        }
+        
+        .vs-keyword { color: var(--vs-keyword); }
+        .vs-function { color: var(--vs-function); }
+        .vs-string { color: var(--vs-string); }
+        .vs-comment { color: var(--vs-comment); font-style: italic; }
+        .vs-number { color: var(--vs-number); }
+        .vs-operator { color: #d4d4d4; }
+        .vs-parameter { color: #9cdcfe; }
+        .vs-module { color: #4ec9b0; }
+        
+        .explanation-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid #6366f1;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .tech-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 24px;
+            margin-right: 1rem;
+        }
+        
+        .manifest-section {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .line-explanation {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-left: 3px solid #6366f1;
+        }
+        
+        .platform-badge {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.2);
+            color: #6366f1;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        
+        .permission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .permission-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .permission-card:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .vs-code {
+                font-size: 12px;
+            }
+            
+            .tech-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                margin-right: 0.5rem;
+            }
+            
+            .permission-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-200">
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-opacity-90 bg-gray-900 backdrop-filter backdrop-blur-lg py-4 px-8 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-3">
+                <i class="fab fa-chrome text-white"></i>
+            </div>
+            <span class="text-xl font-bold gradient-text">EngageTrack Manifest</span>
+        </div>
+        
+        <div class="hidden md:flex space-x-8">
+            <a href="#overview" class="hover:text-indigo-400 transition">Overview</a>
+            <a href="#manifest" class="hover:text-indigo-400 transition">Manifest</a>
+            <a href="#permissions" class="hover:text-indigo-400 transition">Permissions</a>
+            <a href="#platforms" class="hover:text-indigo-400 transition">Platforms</a>
+        </div>
+        
+        <a href="./Download/manifest.json" download class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg transition">
+            <i class="fas fa-download mr-2"></i> Get Manifest
+        </a>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-8 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold mb-6">
+            <span class="gradient-text">manifest.json</span> Deep Dive
+        </h1>
+        <p class="text-xl md:text-2xl max-w-3xl mx-auto mb-10">
+            The Chrome extension configuration that enables EngageTrack to work across all major meeting platforms.
+        </p>
+        
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-gray-900 bg-opacity-80 rounded-2xl p-8 text-left">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold">Extension Configuration</h3>
+                        <p class="text-gray-400">Chrome extension manifest for cross-platform meeting integration</p>
+                    </div>
+                    <div class="flex">
+                        <div class="pulse w-4 h-4 bg-red-500 rounded-full mr-2"></div>
+                        <div class="w-4 h-4 bg-yellow-500 rounded-full mr-2"></div>
+                        <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-800 p-6 rounded-lg">
+                    <p class="text-green-400">$ chrome://extensions/</p>
+                    <p class="text-gray-400">Loading EngageTrack extension...</p>
+                    <p class="text-gray-400">Manifest version 3 with enhanced security...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Overview Section -->
+    <section id="overview" class="py-20 px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Manifest <span class="gradient-text">Overview</span></h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-16">
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-cogs mr-3 text-indigo-400"></i> What Does It Do?
+                    </h3>
+                    <p class="mb-4">The <code class="bg-gray-700 px-2 py-1 rounded">manifest.json</code> file is responsible for:</p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Defining the Chrome extension configuration</li>
+                        <li>Specifying permissions and security requirements</li>
+                        <li>Configuring which websites the extension works on</li>
+                        <li>Setting up content scripts for injection</li>
+                        <li>Defining the extension's UI and popup behavior</li>
+                        <li>Managing resource accessibility</li>
+                    </ul>
+                </div>
+                
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-shield-alt mr-3 text-indigo-400"></i> Manifest V3 Features
+                    </h3>
+                    <p class="mb-4">Uses the latest Chrome extension manifest version 3 with enhanced security:</p>
+                    <div class="manifest-section">
+                        <h4 class="font-bold text-indigo-300">Enhanced Security</h4>
+                        <p>Service workers instead of background pages</p>
+                    </div>
+                    <div class="manifest-section">
+                        <h4 class="font-bold text-indigo-300">Promise-based APIs</h4>
+                        <p>Modern asynchronous programming patterns</p>
+                    </div>
+                    <div class="manifest-section">
+                        <h4 class="font-bold text-indigo-300">Declarative Net Request</h4>
+                        <p>More secure content modification approach</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Manifest Section -->
+    <section id="manifest" class="py-20 px-8 bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Manifest <span class="gradient-text">Specification</span></h2>
+            
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-file-code mr-3 text-indigo-400"></i> Complete Manifest File
+                </h3>
+                
+                <div class="vs-code-block">
+                    <div class="vs-header">
+                        <span>manifest.json - Chrome Extension Configuration</span>
+                    </div>
+                    <div class="vs-content">
+                        <div class="vs-code">
+                            <pre><span class="line">{</span>
+<span class="line">  <span class="vs-string">"manifest_version"</span>: <span class="vs-number">3</span>,</span>
+<span class="line">  <span class="vs-string">"name"</span>: <span class="vs-string">"EngageTrack - AI-Powered Engagement Analytics"</span>,</span>
+<span class="line">  <span class="vs-string">"version"</span>: <span class="vs-string">"1.0"</span>,</span>
+<span class="line">  <span class="vs-string">"description"</span>: <span class="vs-string">"Real-time engagement tracking for online meetings with AI-powered analytics"</span>,</span>
+<span class="line">  <span class="vs-string">"permissions"</span>: [</span>
+<span class="line">    <span class="vs-string">"activeTab"</span>,</span>
+<span class="line">    <span class="vs-string">"scripting"</span></span>
+<span class="line">  ],</span>
+<span class="line">  <span class="vs-string">"host_permissions"</span>: [</span>
+<span class="line">    <span class="vs-string">"http://localhost:5000/*"</span>,</span>
+<span class="line">    <span class="vs-string">"https://cdnjs.cloudflare.com/*"</span>,</span>
+<span class="line">    <span class="vs-string">"http://127.0.0.1:5000/*"</span></span>
+<span class="line">  ],</span>
+<span class="line">  <span class="vs-string">"content_scripts"</span>: [</span>
+<span class="line">    {</span>
+<span class="line">      <span class="vs-string">"matches"</span>: [</span>
+<span class="line">        <span class="vs-string">"https://meet.google.com/*"</span>,</span>
+<span class="line">        <span class="vs-string">"https://zoom.us/*"</span>,</span>
+<span class="line">        <span class="vs-string">"https://*.zoom.us/*"</span>,</span>
+<span class="line">        <span class="vs-string">"https://teams.microsoft.com/*"</span>,</span>
+<span class="line">        <span class="vs-string">"https://*.webex.com/*"</span></span>
+<span class="line">      ],</span>
+<span class="line">      <span class="vs-string">"js"</span>: [<span class="vs-string">"content.js"</span>],</span>
+<span class="line">      <span class="vs-string">"run_at"</span>: <span class="vs-string">"document_end"</span></span>
+<span class="line">    }</span>
+<span class="line">  ],</span>
+<span class="line">  <span class="vs-string">"action"</span>: {</span>
+<span class="line">    <span class="vs-string">"default_title"</span>: <span class="vs-string">"EngageTrack"</span>,</span>
+<span class="line">    <span class="vs-string">"default_popup"</span>: <span class="vs-string">"popup.html"</span></span>
+<span class="line">  },</span>
+<span class="line">  <span class="vs-string">"web_accessible_resources"</span>: [</span>
+<span class="line">    {</span>
+<span class="line">      <span class="vs-string">"resources"</span>: [<span class="vs-string">"icons/*"</span>],</span>
+<span class="line">      <span class="vs-string">"matches"</span>: [<span class="vs-string">"&lt;all_urls&gt;"</span>]</span>
+<span class="line">    }</span>
+<span class="line">  ]</span>
+<span class="line">}</span></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box">
+                    <h4 class="font-bold mb-2">Manifest Structure:</h4>
+                    <p class="line-explanation"><span class="font-bold">Manifest Version 3:</span> Latest Chrome extension manifest format with enhanced security features.</p>
+                    <p class="line-explanation"><span class="font-bold">Metadata:</span> Name, version, and description for the Chrome Web Store.</p>
+                    <p class="line-explanation"><span class="font-bold">Content Scripts:</span> JavaScript that gets injected into specified web pages.</p>
+                    <p class="line-explanation"><span class="font-bold">Permissions:</span> Carefully scoped permissions for security and privacy.</p>
+                </div>
+            </div>
+            
+            <div id="permissions" class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-shield-alt mr-3 text-indigo-400"></i> Permissions Explained
+                </h3>
+                
+                <div class="permission-grid">
+                    <div class="permission-card">
+                        <h4 class="font-bold text-indigo-300 mb-3">activeTab</h4>
+                        <p class="text-sm mb-2">Access to the currently active tab</p>
+                        <ul class="text-sm space-y-1">
+                            <li>Capture meeting content</li>
+                            <li>Inject engagement overlay UI</li>
+                            <li>Temporary access only when clicked</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="permission-card">
+                        <h4 class="font-bold text-indigo-300 mb-3">scripting</h4>
+                        <p class="text-sm mb-2">Execute scripts in specified contexts</p>
+                        <ul class="text-sm space-y-1">
+                            <li>Inject content scripts</li>
+                            <li>Programmatically execute JavaScript</li>
+                            <li>Manipulate DOM elements</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="permission-card">
+                        <h4 class="font-bold text-indigo-300 mb-3">Host Permissions</h4>
+                        <p class="text-sm mb-2">Access to specific hosts</p>
+                        <ul class="text-sm space-y-1">
+                            <li>http://localhost:5000/*</li>
+                            <li>http://127.0.0.1:5000/*</li>
+                            <li>https://cdnjs.cloudflare.com/*</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="explanation-box mt-6">
+                    <h4 class="font-bold mb-2">Permission Security Model:</h4>
+                    <p class="line-explanation"><span class="font-bold">Least Privilege:</span> Only requests permissions absolutely necessary for functionality.</p>
+                    <p class="line-explanation"><span class="font-bold">Temporary Access:</span> activeTab permission only grants access when the extension is actively used.</p>
+                    <p class="line-explanation"><span class="font-bold">Explicit Hosts:</span> Only communicates with specified hosts (local server and CDN).</p>
+                    <p class="line-explanation"><span class="font-bold">User Transparency:</span> All permissions are displayed to users during installation.</p>
+                </div>
+            </div>
+            
+            <div id="platforms" class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-desktop mr-3 text-indigo-400"></i> Supported Platforms
+                </h3>
+                
+                <div class="vs-code-block">
+                    <div class="vs-header">
+                        <span>manifest.json - Content Script Matches</span>
+                    </div>
+                    <div class="vs-content">
+                        <div class="vs-code">
+                            <pre><span class="line"><span class="vs-string">"content_scripts"</span>: [</span>
+<span class="line">  {</span>
+<span class="line">    <span class="vs-string">"matches"</span>: [</span>
+<span class="line">      <span class="vs-string">"https://meet.google.com/*"</span>,</span>
+<span class="line">      <span class="vs-string">"https://zoom.us/*"</span>,</span>
+<span class="line">      <span class="vs-string">"https://*.zoom.us/*"</span>,</span>
+<span class="line">      <span class="vs-string">"https://teams.microsoft.com/*"</span>,</span>
+<span class="line">      <span class="vs-string">"https://*.webex.com/*"</span></span>
+<span class="line">    ],</span>
+<span class="line">    <span class="vs-string">"js"</span>: [<span class="vs-string">"content.js"</span>],</span>
+<span class="line">    <span class="vs-string">"run_at"</span>: <span class="vs-string">"document_end"</span></span>
+<span class="line">  }</span>
+<span class="line">]</span></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box">
+                    <h4 class="font-bold mb-2">Platform Support Details:</h4>
+                    <p class="line-explanation"><span class="font-bold">Google Meet:</span> https://meet.google.com/* - All Google Meet meetings</p>
+                    <p class="line-explanation"><span class="font-bold">Zoom:</span> https://zoom.us/*, https://*.zoom.us/* - Zoom meetings and webinar platforms</p>
+                    <p class="line-explanation"><span class="font-bold">Microsoft Teams:</span> https://teams.microsoft.com/* - Microsoft Teams meetings</p>
+                    <p class="line-explanation"><span class="font-bold">Webex:</span> https://*.webex.com/* - Cisco Webex meetings and events</p>
+                    <p class="line-explanation"><span class="font-bold">Run Timing:</span> document_end - Inject after DOM is ready but before resources finish loading</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8 mt-8">
+                    <div class="card p-6">
+                        <h4 class="font-bold text-lg mb-3">Content Script Injection</h4>
+                        <p class="text-sm mb-3">The content.js script is injected into all supported meeting platforms.</p>
+                        <div class="line-explanation">
+                            <span class="font-bold">Run at document_end:</span> Ensures DOM is ready for manipulation
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">Isolated execution:</span> Runs in isolated world without conflicting with page scripts
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">Programmatic injection:</span> Can also be injected dynamically when needed
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h4 class="font-bold text-lg mb-3">Web Accessible Resources</h4>
+                        <p class="text-sm mb-3">Resources that can be accessed by web pages and content scripts.</p>
+                        <div class="line-explanation">
+                            <span class="font-bold">Icons directory:</span> Contains extension icons in multiple sizes
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">&lt;all_urls&gt;:</span> Accessible from any website the extension has permissions for
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">Secure access:</span> Resources are served with extension's security origin
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Action Section -->
+    <section class="py-20 px-8">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Extension <span class="gradient-text">Action</span></h2>
+            
+            <div class="card p-8">
+                <h3 class="text-2xl font-bold mb-6">Browser Action Configuration</h3>
+                
+                <div class="vs-code-block mb-6">
+                    <div class="vs-header">
+                        <span>manifest.json - Action Configuration</span>
+                    </div>
+                    <div class="vs-content">
+                        <div class="vs-code">
+                            <pre><span class="line"><span class="vs-string">"action"</span>: {</span>
+<span class="line">  <span class="vs-string">"default_title"</span>: <span class="vs-string">"EngageTrack"</span>,</span>
+<span class="line">  <span class="vs-string">"default_popup"</span>: <span class="vs-string">"popup.html"</span></span>
+<span class="line">}</span></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box">
+                    <h4 class="font-bold mb-2">Action Details:</h4>
+                    <p class="line-explanation"><span class="font-bold">Browser Action:</span> Appears as an icon in the browser toolbar</p>
+                    <p class="line-explanation"><span class="font-bold">Default Title:</span> "EngageTrack" - Tooltip text when hovering over the icon</p>
+                    <p class="line-explanation"><span class="font-bold">Default Popup:</span> popup.html - HTML file that opens when the icon is clicked</p>
+                    <p class="line-explanation"><span class="font-bold">Popup functionality:</span> Provides quick access to extension controls and status</p>
+                </div>
+                
+                <div class="bg-gray-800 p-6 rounded-lg mt-6">
+                    <h4 class="font-bold mb-3">Popup Features:</h4>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Session start/stop controls</li>
+                        <li>Real-time engagement status</li>
+                        <li>Quick settings access</li>
+                        <li>Report download options</li>
+                        <li>Connection status indicator</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="py-12 px-8 text-center bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-center mb-6">
+                <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-4">
+                    <i class="fab fa-chrome text-white"></i>
+                </div>
+            </div>
+            
+            <p class="mb-6">Chrome extension configuration for EngageTrack</p>
+            
+            <div class="flex justify-center space-x-6 mb-6">
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-github"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-discord"></i></a>
+            </div>
+            
+            <p class="text-sm">© 2025 EngageTrack. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Initialize particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#6366f1" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#6366f1",
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                }
+            },
+            retina_detect: true
+        });
+        
+        // Add interactive elements for permission cards
+        document.querySelectorAll('.permission-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.classList.toggle('bg-indigo-900');
+            });
+        });
+    </script>
+
+    <style>
+    /* === Floating Back Button Styles === */
+    .bottom-back-btn {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 26px;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(6px);
+    }
+
+    .bottom-back-btn:hover {
+        background: linear-gradient(135deg, #4f46e5, #4338ca);
+        transform: translateY(-6px) scale(1.08);
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.6);
+    }
+
+    .bottom-back-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Pulse Animation */
+    .bottom-back-btn.pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.6);
+        }
+        70% {
+            box-shadow: 0 0 0 18px rgba(99, 102, 241, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .bottom-back-btn {
+            width: 55px;
+            height: 55px;
+            font-size: 22px;
+            bottom: 20px;
+            right: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .bottom-back-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            bottom: 15px;
+            right: 15px;
+        }
+    }
+</style>
+
+<!-- Floating Back Button -->
+<button class="bottom-back-btn pulse" id="backBtn">
+    <i class="fas fa-arrow-left"></i>
+</button>
+
+<script>
+    const backBtn = document.getElementById('backBtn');
+
+    // Back functionality with fade-out
+    function goBack() {
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => window.history.back(), 300);
+    }
+
+    backBtn.addEventListener('click', goBack);
+
+    // Page load fade-in
+    window.addEventListener('load', () => {
+        document.body.style.opacity = '1';
+        document.body.style.transition = 'opacity 0.5s ease';
+    });
+
+    // Press ESC key to go back
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') goBack();
+    });
+
+    // Scroll effect (button shrinks slightly)
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 100) {
+            backBtn.style.transform = 'scale(0.9)';
+        } else {
+            backBtn.style.transform = 'scale(1)';
+        }
+    });
+</script>
+
+</body>
+</html>

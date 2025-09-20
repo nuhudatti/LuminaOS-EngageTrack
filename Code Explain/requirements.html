@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EngageTrack - Requirements Explained</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --accent: #f97316;
+            --vs-bg: #1e1e1e;
+            --vs-header: #2d2d2d;
+            --vs-tab: #252526;
+            --vs-tab-active: #1e1e1e;
+            --vs-text: #d4d4d4;
+            --vs-keyword: #569cd6;
+            --vs-function: #dcdcaa;
+            --vs-string: #ce9178;
+            --vs-comment: #6a9955;
+            --vs-number: #b5cea8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            background-color: #0f172a;
+            overflow-x: hidden;
+        }
+        
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #6366f1, #06b6d4, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: gradient 5s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 15px); }
+            100% { transform: translate(0, -0px); }
+        }
+        
+        .hologram {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hologram::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0.1), rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+            transform: rotate(45deg);
+            animation: shine 3s infinite linear;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        
+        /* VS Code themed code blocks */
+        .vs-code-block {
+            background-color: var(--vs-bg);
+            color: var(--vs-text);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin: 1.5rem 0;
+        }
+        
+        .vs-header {
+            background-color: var(--vs-header);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        
+        .vs-content {
+            padding: 0;
+            overflow: auto;
+        }
+        
+        .vs-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            counter-reset: line;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .vs-code pre {
+            padding: 16px;
+            margin: 0;
+        }
+        
+        .vs-code .line {
+            display: block;
+            min-height: 1.2em;
+        }
+        
+        .vs-code .line::before {
+            counter-increment: line;
+            content: counter(line);
+            display: inline-block;
+            width: 40px;
+            padding-right: 16px;
+            margin-right: 16px;
+            color: #6e7681;
+            text-align: right;
+            border-right: 1px solid #404040;
+        }
+        
+        .vs-keyword { color: var(--vs-keyword); }
+        .vs-function { color: var(--vs-function); }
+        .vs-string { color: var(--vs-string); }
+        .vs-comment { color: var(--vs-comment); font-style: italic; }
+        .vs-number { color: var(--vs-number); }
+        .vs-operator { color: #d4d4d4; }
+        .vs-parameter { color: #9cdcfe; }
+        .vs-module { color: #4ec9b0; }
+        
+        .explanation-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid #6366f1;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .tech-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 24px;
+            margin-right: 1rem;
+        }
+        
+        .dependency-category {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .line-explanation {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-left: 3px solid #6366f1;
+        }
+        
+        .version-badge {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.2);
+            color: #6366f1;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        
+        .dependency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .dependency-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .dependency-card:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .vs-code {
+                font-size: 12px;
+            }
+            
+            .tech-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                margin-right: 0.5rem;
+            }
+            
+            .dependency-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-200">
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-opacity-90 bg-gray-900 backdrop-filter backdrop-blur-lg py-4 px-8 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-3">
+                <i class="fas fa-box text-white"></i>
+            </div>
+            <span class="text-xl font-bold gradient-text">EngageTrack Requirements</span>
+        </div>
+        
+        <div class="hidden md:flex space-x-8">
+            <a href="#overview" class="hover:text-indigo-400 transition">Overview</a>
+            <a href="#dependencies" class="hover:text-indigo-400 transition">Dependencies</a>
+            <a href="#categories" class="hover:text-indigo-400 transition">Categories</a>
+            <a href="#installation" class="hover:text-indigo-400 transition">Installation</a>
+        </div>
+        
+        <a href="./Download/requirements.txt" download class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg transition">
+            <i class="fas fa-download mr-2"></i> Get Requirements
+        </a>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-8 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold mb-6">
+            <span class="gradient-text">requirements.txt</span> Deep Dive
+        </h1>
+        <p class="text-xl md:text-2xl max-w-3xl mx-auto mb-10">
+            The complete dependency specification that powers EngageTrack's advanced meeting analytics capabilities.
+        </p>
+        
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-gray-900 bg-opacity-80 rounded-2xl p-8 text-left">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold">Dependency Management</h3>
+                        <p class="text-gray-400">Comprehensive package specification for reproducible environments</p>
+                    </div>
+                    <div class="flex">
+                        <div class="pulse w-4 h-4 bg-red-500 rounded-full mr-2"></div>
+                        <div class="w-4 h-4 bg-yellow-500 rounded-full mr-2"></div>
+                        <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-800 p-6 rounded-lg">
+                    <p class="text-green-400">$ pip install -r requirements.txt</p>
+                    <p class="text-gray-400">Installing 25+ dependencies for EngageTrack...</p>
+                    <p class="text-gray-400">Resolving package versions and dependencies...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Overview Section -->
+    <section id="overview" class="py-20 px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Requirements <span class="gradient-text">Overview</span></h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-16">
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-cogs mr-3 text-indigo-400"></i> What Does It Do?
+                    </h3>
+                    <p class="mb-4">The <code class="bg-gray-700 px-2 py-1 rounded">requirements.txt</code> file is responsible for:</p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Specifying all Python package dependencies</li>
+                        <li>Ensuring version compatibility between packages</li>
+                        <li>Enabling reproducible development environments</li>
+                        <li>Documenting all external libraries used</li>
+                        <li>Facilitating easy deployment and setup</li>
+                        <li>Managing transitive dependencies</li>
+                    </ul>
+                </div>
+                
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-layer-group mr-3 text-indigo-400"></i> Dependency Categories
+                    </h3>
+                    <p class="mb-4">The requirements are organized into logical categories:</p>
+                    <div class="dependency-category">
+                        <h4 class="font-bold text-indigo-300">Core Framework</h4>
+                        <p>Flask and web server dependencies</p>
+                    </div>
+                    <div class="dependency-category">
+                        <h4 class="font-bold text-indigo-300">Computer Vision</h4>
+                        <p>OpenCV, MediaPipe, and image processing</p>
+                    </div>
+                    <div class="dependency-category">
+                        <h4 class="font-bold text-indigo-300">AI & Machine Learning</h4>
+                        <p>TensorFlow, LangChain, and AI services</p>
+                    </div>
+                    <div class="dependency-category">
+                        <h4 class="font-bold text-indigo-300">Data Processing</h4>
+                        <p>NumPy, SciPy, and data manipulation</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Dependencies Section -->
+    <section id="dependencies" class="py-20 px-8 bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Dependency <span class="gradient-text">Specification</span></h2>
+            
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-file-alt mr-3 text-indigo-400"></i> Complete Requirements File
+                </h3>
+                
+                <div class="vs-code-block">
+                    <div class="vs-header">
+                        <span>requirements.txt - Complete Dependency List</span>
+                    </div>
+                    <div class="vs-content">
+                        <div class="vs-code">
+                            <pre><span class="line"><span class="vs-comment"># === Web Framework & Server ===</span></span>
+<span class="line"><span class="vs-module">Flask</span>==<span class="vs-number">2.3</span>.<span class="vs-number">3</span></span>
+<span class="line"><span class="vs-module">Flask-CORS</span>==<span class="vs-number">4.0</span>.<span class="vs-number">0</span></span>
+<span class="line"><span class="vs-module">Waitress</span>==<span class="vs-number">2.1</span>.<span class="vs-number">2</span></span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment"># === Computer Vision & Image Processing ===</span></span>
+<span class="line"><span class="vs-module">opencv-python</span>==<span class="vs-number">4.8</span>.<span class="vs-number">1</span>.<span class="vs-number">78</span></span>
+<span class="line"><span class="vs-module">mediapipe</span>==<span class="vs-number">0.10</span>.<span class="vs-number">0</span></span>
+<span class="line"><span class="vs-module">numpy</span>==<span class="vs-number">1.24</span>.<span class="vs-number">3</span></span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment"># === Audio Processing ===</span></span>
+<span class="line"><span class="vs-module">pyaudio</span>==<span class="vs-number">0.2</span>.<span class="vs-number">13</span></span>
+<span class="line"><span class="vs-module">websocket-client</span>==<span class="vs-number">1.6</span>.<span class="vs-number">1</span></span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment"># === AI & Machine Learning ===</span></span>
+<span class="line"><span class="vs-module">langchain</span>==<span class="vs-number">0.0</span>.<span class="vs-number">347</span></span>
+<span class="line"><span class="vs-module">langchain-google-genai</span>==<span class="vs-number">0.0</span>.<span class="vs-number">2</span></span>
+<span class="line"><span class="vs-module">google-generativeai</span>==<span class="vs-number">0.3</span>.<span class="vs-number">2</span></span>
+<span class="line"><span class="vs-module">tensorflow</span>==<span class="vs-number">2.13</span>.<span class="vs-number">0</span></span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment"># === Data Processing & Utilities ===</span></span>
+<span class="line"><span class="vs-module">scipy</span>==<span class="vs-number">1.11</span>.<span class="vs-number">2</span></span>
+<span class="line"><span class="vs-module">pandas</span>==<span class="vs-number">2.0</span>.<span class="vs-number">3</span></span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment"># === Report Generation ===</span></span>
+<span class="line"><span class="vs-module">fpdf2</span>==<span class="vs-number">2.7</span>.<span class="vs-number">5</span></span>
+<span class="line"><span class="vs-module">reportlab</span>==<span class="vs-number">4.0</span>.<span class="vs-number">5</span></span>
+<span class="line"><span class="vs-module">matplotlib</span>==<span class="vs-number">3.7</span>.<span class="vs-number">2</span></span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment"># === Environment Management ===</span></span>
+<span class="line"><span class="vs-module">python-dotenv</span>==<span class="vs-number">1.0</span>.<span class="vs-number">0</span></span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment"># === Additional Utilities ===</span></span>
+<span class="line"><span class="vs-module">requests</span>==<span class="vs-number">2.31</span>.<span class="vs-number">0</span></span>
+<span class="line"><span class="vs-module">pillow</span>==<span class="vs-number">10.0</span>.<span class="vs-number">0</span></span>
+<span class="line"><span class="vs-module">typing-extensions</span>==<span class="vs-number">4.7</span>.<span class="vs-number">1</span></span>
+<span class="line"><span class="vs-module">tqdm</span>==<span class="vs-number">4.65</span>.<span class="vs-number">0</span></span></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box">
+                    <h4 class="font-bold mb-2">Requirements File Structure:</h4>
+                    <p class="line-explanation"><span class="font-bold">Pinned Versions:</span> All dependencies use exact version numbers to ensure reproducibility.</p>
+                    <p class="line-explanation"><span class="font-bold">Categorized:</span> Dependencies are grouped by functionality for better organization.</p>
+                    <p class="line-explanation"><span class="font-bold">Comprehensive:</span> Includes all direct dependencies needed for the application.</p>
+                    <p class="line-explanation"><span class="font-bold">Production-ready:</span> Uses stable, well-tested versions of all packages.</p>
+                </div>
+            </div>
+            
+            <div id="categories" class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-layer-group mr-3 text-indigo-400"></i> Dependency Categories
+                </h3>
+                
+                <div class="dependency-grid">
+                    <div class="dependency-card">
+                        <h4 class="font-bold text-indigo-300 mb-3">Web Framework & Server</h4>
+                        <p class="text-sm mb-2">Core web application infrastructure</p>
+                        <ul class="text-sm space-y-1">
+                            <li><span class="font-mono">Flask==2.3.3</span> <span class="version-badge">Web Framework</span></li>
+                            <li><span class="font-mono">Flask-CORS==4.0.0</span> <span class="version-badge">CORS Support</span></li>
+                            <li><span class="font-mono">Waitress==2.1.2</span> <span class="version-badge">Production Server</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="dependency-card">
+                        <h4 class="font-bold text-indigo-300 mb-3">Computer Vision</h4>
+                        <p class="text-sm mb-2">Facial recognition and processing</p>
+                        <ul class="text-sm space-y-1">
+                            <li><span class="font-mono">opencv-python==4.8.1.78</span> <span class="version-badge">Computer Vision</span></li>
+                            <li><span class="font-mono">mediapipe==0.10.0</span> <span class="version-badge">Face Detection</span></li>
+                            <li><span class="font-mono">numpy==1.24.3</span> <span class="version-badge">Numerical Computing</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="dependency-card">
+                        <h4 class="font-bold text-indigo-300 mb-3">Audio Processing</h4>
+                        <p class="text-sm mb-2">Audio capture and streaming</p>
+                        <ul class="text-sm space-y-1">
+                            <li><span class="font-mono">pyaudio==0.2.13</span> <span class="version-badge">Audio Capture</span></li>
+                            <li><span class="font-mono">websocket-client==1.6.1</span> <span class="version-badge">Real-time Communication</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="dependency-card">
+                        <h4 class="font-bold text-indigo-300 mb-3">AI & Machine Learning</h4>
+                        <p class="text-sm mb-2">Intelligent processing and analysis</p>
+                        <ul class="text-sm space-y-1">
+                            <li><span class="font-mono">langchain==0.0.347</span> <span class="version-badge">AI Orchestration</span></li>
+                            <li><span class="font-mono">langchain-google-genai==0.0.2</span> <span class="version-badge">Gemini Integration</span></li>
+                            <li><span class="font-mono">google-generativeai==0.3.2</span> <span class="version-badge">Google AI</span></li>
+                            <li><span class="font-mono">tensorflow==2.13.0</span> <span class="version-badge">ML Framework</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="dependency-card">
+                        <h4 class="font-bold text-indigo-300 mb-3">Data Processing</h4>
+                        <p class="text-sm mb-2">Data manipulation and analysis</p>
+                        <ul class="text-sm space-y-1">
+                            <li><span class="font-mono">scipy==1.11.2</span> <span class="version-badge">Scientific Computing</span></li>
+                            <li><span class="font-mono">pandas==2.0.3</span> <span class="version-badge">Data Analysis</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="dependency-card">
+                        <h4 class="font-bold text-indigo-300 mb-3">Report Generation</h4>
+                        <p class="text-sm mb-2">PDF reports and visualizations</p>
+                        <ul class="text-sm space-y-1">
+                            <li><span class="font-mono">fpdf2==2.7.5</span> <span class="version-badge">PDF Generation</span></li>
+                            <li><span class="font-mono">reportlab==4.0.5</span> <span class="version-badge">Advanced PDF</span></li>
+                            <li><span class="font-mono">matplotlib==3.7.2</span> <span class="version-badge">Data Visualization</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-info-circle mr-3 text-indigo-400"></i> Key Dependency Details
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="card p-6">
+                        <h4 class="font-bold text-lg mb-3">Flask & Waitress</h4>
+                        <p class="text-sm mb-3">Lightweight web framework with production-ready WSGI server.</p>
+                        <div class="line-explanation">
+                            <span class="font-bold">Flask 2.3.3:</span> Minimalist web framework with extensibility
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">Waitress 2.1.2:</span> Pure-Python WSGI server for production use
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">Flask-CORS 4.0.0:</span> Cross-Origin Resource Sharing support
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h4 class="font-bold text-lg mb-3">OpenCV & MediaPipe</h4>
+                        <p class="text-sm mb-3">Computer vision libraries for facial landmark detection.</p>
+                        <div class="line-explanation">
+                            <span class="font-bold">OpenCV 4.8.1:</span> Industry-standard computer vision library
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">MediaPipe 0.10.0:</span> Google's framework for face and hand tracking
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">NumPy 1.24.3:</span> Fundamental package for numerical computation
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h4 class="font-bold text-lg mb-3">AI & LangChain</h4>
+                        <p class="text-sm mb-3">AI orchestration and Gemini integration for intelligent features.</p>
+                        <div class="line-explanation">
+                            <span class="font-bold">LangChain 0.0.347:</span> Framework for developing AI applications
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">Google Generative AI:</span> Official Gemini AI API client
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">TensorFlow 2.13.0:</span> Machine learning framework for advanced features
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h4 class="font-bold text-lg mb-3">Reporting & Visualization</h4>
+                        <p class="text-sm mb-3">PDF generation and data visualization for engagement reports.</p>
+                        <div class="line-explanation">
+                            <span class="font-bold">ReportLab 4.0.5:</span> Powerful PDF generation toolkit
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">Matplotlib 3.7.2:</span> Comprehensive data visualization library
+                        </div>
+                        <div class="line-explanation">
+                            <span class="font-bold">FPDF2 2.7.5:</span> Simple PDF generation alternative
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Installation Section -->
+    <section id="installation" class="py-20 px-8">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Installation <span class="gradient-text">Instructions</span></h2>
+            
+            <div class="card p-8">
+                <h3 class="text-2xl font-bold mb-6">Setting Up EngageTrack</h3>
+                
+                <div class="mb-8">
+                    <h4 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-terminal mr-3 text-indigo-400"></i> Basic Installation
+                    </h4>
+                    <div class="bg-gray-800 p-6 rounded-lg font-mono">
+                        <p class="text-green-400"># Create and activate a virtual environment</p>
+                        <p class="mb-2">python -m venv engage-env</p>
+                        <p class="mb-2">source engage-env/bin/activate  # Linux/Mac</p>
+                        <p class="mb-4">engage-env\Scripts\activate     # Windows</p>
+                        
+                        <p class="text-green-400"># Install all dependencies</p>
+                        <p class="mb-2">pip install -r requirements.txt</p>
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <h4 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-cogs mr-3 text-indigo-400"></i> Platform-Specific Notes
+                    </h4>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h5 class="font-bold mb-2">Windows</h5>
+                            <ul class="list-disc pl-5 text-sm space-y-1">
+                                <li>Install Visual C++ Build Tools</li>
+                                <li>May need to install PyAudio dependencies separately</li>
+                                <li>Use Windows Subsystem for Linux (WSL) for best experience</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 class="font-bold mb-2">Linux/Mac</h5>
+                            <ul class="list-disc pl-5 text-sm space-y-1">
+                                <li>Install system dependencies: python3-dev, portaudio19-dev</li>
+                                <li>Ensure Python 3.8+ is installed</li>
+                                <li>Use virtual environment for isolation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-check-circle mr-3 text-indigo-400"></i> Verification
+                    </h4>
+                    <div class="bg-gray-800 p-6 rounded-lg font-mono">
+                        <p class="text-green-400"># Verify installation</p>
+                        <p class="mb-2">python -c "import flask; print('Flask:', flask.__version__)"</p>
+                        <p class="mb-2">python -c "import cv2; print('OpenCV:', cv2.__version__)"</p>
+                        <p class="mb-2">python -c "import mediapipe as mp; print('MediaPipe installed')"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="py-12 px-8 text-center bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-center mb-6">
+                <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-4">
+                    <i class="fas fa-box text-white"></i>
+                </div>
+            </div>
+            
+            <p class="mb-6">Comprehensive dependency management for EngageTrack</p>
+            
+            <div class="flex justify-center space-x-6 mb-6">
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-github"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-discord"></i></a>
+            </div>
+            
+            <p class="text-sm">© 2025 EngageTrack. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Initialize particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#6366f1" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#6366f1",
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                }
+            },
+            retina_detect: true
+        });
+        
+        // Add interactive elements for dependency cards
+        document.querySelectorAll('.dependency-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.classList.toggle('bg-indigo-900');
+            });
+        });
+    </script>
+    <style>
+    /* === Floating Back Button Styles === */
+    .bottom-back-btn {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 26px;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(6px);
+    }
+
+    .bottom-back-btn:hover {
+        background: linear-gradient(135deg, #4f46e5, #4338ca);
+        transform: translateY(-6px) scale(1.08);
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.6);
+    }
+
+    .bottom-back-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Pulse Animation */
+    .bottom-back-btn.pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.6);
+        }
+        70% {
+            box-shadow: 0 0 0 18px rgba(99, 102, 241, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .bottom-back-btn {
+            width: 55px;
+            height: 55px;
+            font-size: 22px;
+            bottom: 20px;
+            right: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .bottom-back-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            bottom: 15px;
+            right: 15px;
+        }
+    }
+</style>
+
+<!-- Floating Back Button -->
+<button class="bottom-back-btn pulse" id="backBtn">
+    <i class="fas fa-arrow-left"></i>
+</button>
+
+<script>
+    const backBtn = document.getElementById('backBtn');
+
+    // Back functionality with fade-out
+    function goBack() {
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => window.history.back(), 300);
+    }
+
+    backBtn.addEventListener('click', goBack);
+
+    // Page load fade-in
+    window.addEventListener('load', () => {
+        document.body.style.opacity = '1';
+        document.body.style.transition = 'opacity 0.5s ease';
+    });
+
+    // Press ESC key to go back
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') goBack();
+    });
+
+    // Scroll effect (button shrinks slightly)
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 100) {
+            backBtn.style.transform = 'scale(0.9)';
+        } else {
+            backBtn.style.transform = 'scale(1)';
+        }
+    });
+</script>
+
+</body>
+</html>

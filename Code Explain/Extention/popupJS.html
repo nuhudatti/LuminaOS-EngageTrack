@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EngageTrack - popup.js Analysis</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --accent: #f97316;
+            --vs-bg: #1e1e1e;
+            --vs-header: #2d2d2d;
+            --vs-tab: #252526;
+            --vs-tab-active: #1e1e1e;
+            --vs-text: #d4d4d4;
+            --vs-keyword: #569cd6;
+            --vs-function: #dcdcaa;
+            --vs-string: #ce9178;
+            --vs-comment: #6a9955;
+            --vs-number: #b5cea8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            background-color: #0f172a;
+            overflow-x: hidden;
+        }
+        
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #6366f1, #06b6d4, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: gradient 5s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 15px); }
+            100% { transform: translate(0, -0px); }
+        }
+        
+        /* VS Code themed code blocks */
+        .vs-code-block {
+            background-color: var(--vs-bg);
+            color: var(--vs-text);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin: 1.5rem 0;
+        }
+        
+        .vs-header {
+            background-color: var(--vs-header);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        
+        .vs-content {
+            padding: 0;
+            overflow: auto;
+        }
+        
+        .vs-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            counter-reset: line;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .vs-code pre {
+            padding: 16px;
+            margin: 0;
+        }
+        
+        .vs-code .line {
+            display: block;
+            min-height: 1.2em;
+        }
+        
+        .vs-code .line::before {
+            counter-increment: line;
+            content: counter(line);
+            display: inline-block;
+            width: 40px;
+            padding-right: 16px;
+            margin-right: 16px;
+            color: #6e7681;
+            text-align: right;
+            border-right: 1px solid #404040;
+        }
+        
+        .vs-keyword { color: var(--vs-keyword); }
+        .vs-function { color: var(--vs-function); }
+        .vs-string { color: var(--vs-string); }
+        .vs-comment { color: var(--vs-comment); font-style: italic; }
+        .vs-number { color: var(--vs-number); }
+        .vs-operator { color: #d4d4d4; }
+        .vs-parameter { color: #9cdcfe; }
+        .vs-module { color: #4ec9b0; }
+        
+        .explanation-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid #6366f1;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .tech-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 24px;
+            margin-right: 1rem;
+        }
+        
+        .ui-section {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .line-explanation {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-left: 3px solid #6366f1;
+        }
+        
+        .popup-preview {
+            width: 200px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            margin: 0 auto;
+        }
+        
+        .popup-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 12px;
+            text-align: center;
+            color: white;
+        }
+        
+        .popup-body {
+            padding: 10px;
+        }
+        
+        .popup-button {
+            width: 100%;
+            margin: 5px 0;
+            padding: 8px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        
+        .popup-button:hover {
+            background: #5a6fd5;
+        }
+        
+        @media (max-width: 768px) {
+            .vs-code {
+                font-size: 12px;
+            }
+            
+            .tech-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                margin-right: 0.5rem;
+            }
+            
+            .popup-preview {
+                width: 180px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-200">
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-opacity-90 bg-gray-900 backdrop-filter backdrop-blur-lg py-4 px-8 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-3">
+                <i class="fas fa-code text-white"></i>
+            </div>
+            <span class="text-xl font-bold gradient-text">EngageTrack popup.js</span>
+        </div>
+        
+        <div class="hidden md:flex space-x-8">
+            <a href="#overview" class="hover:text-indigo-400 transition">Overview</a>
+            <a href="#code" class="hover:text-indigo-400 transition">Code Analysis</a>
+            <a href="#functionality" class="hover:text-indigo-400 transition">Functionality</a>
+            <a href="#enhancements" class="hover:text-indigo-400 transition">Enhancements</a>
+        </div>
+        
+        <a href="./Download/popup.js" download class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg transition">
+            <i class="fas fa-download mr-2"></i> Get Code
+        </a>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-8 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold mb-6">
+            <span class="gradient-text">popup.js</span> Deep Dive
+        </h1>
+        <p class="text-xl md:text-2xl max-w-3xl mx-auto mb-10">
+            The JavaScript logic powering the EngageTrack popup interface functionality.
+        </p>
+        
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-gray-900 bg-opacity-80 rounded-2xl p-8 text-left">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold">Popup Functionality</h3>
+                        <p class="text-gray-400">JavaScript logic for the EngageTrack extension popup</p>
+                    </div>
+                    <div class="flex">
+                        <div class="pulse w-4 h-4 bg-red-500 rounded-full mr-2"></div>
+                        <div class="w-4 h-4 bg-yellow-500 rounded-full mr-2"></div>
+                        <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-800 p-6 rounded-lg">
+                    <p class="text-green-400">$ popup.js loaded with popup.html</p>
+                    <p class="text-gray-400">Handling button click events and Chrome API interactions...</p>
+                    <p class="text-gray-400">Ready to open dashboard and trigger report downloads...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Overview Section -->
+    <section id="overview" class="py-20 px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Popup.js <span class="gradient-text">Overview</span></h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-16">
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-cogs mr-3 text-indigo-400"></i> What Does It Do?
+                    </h3>
+                    <p class="mb-4">The <code class="bg-gray-700 px-2 py-1 rounded">popup.js</code> file is responsible for:</p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Handling button click events in the popup</li>
+                        <li>Interacting with Chrome extension APIs</li>
+                        <li>Opening the dashboard in a new tab</li>
+                        <li>Triggering report downloads from content scripts</li>
+                        <li>Managing communication between popup and other extension components</li>
+                    </ul>
+                </div>
+                
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-layer-group mr-3 text-indigo-400"></i> Role in Extension Architecture
+                    </h3>
+                    <p class="mb-4">The popup.js serves as the controller for the popup interface:</p>
+                    <div class="ui-section">
+                        <h4 class="font-bold text-indigo-300">Event Handler</h4>
+                        <p>Listens for and responds to user interactions</p>
+                    </div>
+                    <div class="ui-section">
+                        <h4 class="font-bold text-indigo-300">API Gateway</h4>
+                        <p>Interfaces with Chrome extension APIs</p>
+                    </div>
+                    <div class="ui-section">
+                        <h4 class="font-bold text-indigo-300">Message Dispatcher</h4>
+                        <p>Sends messages to content scripts and other components</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Code Analysis Section -->
+    <section id="code" class="py-20 px-8 bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Code <span class="gradient-text">Analysis</span></h2>
+            
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-file-code mr-3 text-indigo-400"></i> Complete popup.js Implementation
+                </h3>
+                
+                <div class="vs-code-block">
+                    <div class="vs-header">
+                        <span>popup.js - Complete Implementation</span>
+                    </div>
+                    <div class="vs-content">
+                        <div class="vs-code">
+                            <pre><span class="line"><span class="vs-comment">// Add event listener to the "Open Dashboard" button</span></span>
+<span class="line">document.<span class="vs-function">getElementById</span>(<span class="vs-string">'open-dashboard'</span>).<span class="vs-function">addEventListener</span>(<span class="vs-string">'click'</span>, () => {</span>
+<span class="line">  <span class="vs-comment">// Open the dashboard at localhost:5000 in a new tab</span></span>
+<span class="line">  chrome.tabs.<span class="vs-function">create</span>({url: <span class="vs-string">'http://localhost:5000'</span>});</span>
+<span class="line">});</span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment">// Add event listener to the "Download Report" button</span></span>
+<span class="line">document.<span class="vs-function">getElementById</span>(<span class="vs-string">'download-report'</span>).<span class="vs-function">addEventListener</span>(<span class="vs-string">'click'</span>, () => {</span>
+<span class="line">  <span class="vs-comment">// Query for the active tab in the current window</span></span>
+<span class="line">  chrome.tabs.<span class="vs-function">query</span>({active: <span class="vs-keyword">true</span>, currentWindow: <span class="vs-keyword">true</span>}, (tabs) => {</span>
+<span class="line">    <span class="vs-comment">// Send a message to the content script in the active tab</span></span>
+<span class="line">    chrome.tabs.<span class="vs-function">sendMessage</span>(tabs[<span class="vs-number">0</span>].id, {action: <span class="vs-string">"downloadReport"</span>});</span>
+<span class="line">  });</span>
+<span class="line">});</span></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box">
+                    <h4 class="font-bold mb-2">JavaScript Code Analysis:</h4>
+                    <p class="line-explanation"><span class="font-bold">DOMContentLoaded:</span> No wrapper needed as script is loaded at end of body.</p>
+                    <p class="line-explanation"><span class="font-bold">Event Listeners:</span> Properly attached to button elements by ID.</p>
+                    <p class="line-explanation"><span class="font-bold">Arrow Functions:</span> Modern ES6 syntax for concise function expressions.</p>
+                    <p class="line-explanation"><span class="font-bold">Chrome API Usage:</span> Correct usage of tabs.create and tabs.query methods.</p>
+                    <p class="font-bold text-green-400 mt-4">Code Quality: Excellent - follows modern JavaScript and Chrome extension best practices.</p>
+                </div>
+            </div>
+            
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-cube mr-3 text-indigo-400"></i> Chrome API Usage Analysis
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="vs-code-block">
+                        <div class="vs-header">
+                            <span>chrome.tabs.create()</span>
+                        </div>
+                        <div class="vs-content">
+                            <div class="vs-code">
+                                <pre><span class="line">chrome.tabs.<span class="vs-function">create</span>({</span>
+<span class="line">  url: <span class="vs-string">'http://localhost:5000'</span></span>
+<span class="line">});</span></pre>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-gray-800">
+                            <h4 class="font-bold text-indigo-300 mb-2">Function: chrome.tabs.create()</h4>
+                            <p class="text-sm">Creates a new browser tab with the specified URL.</p>
+                            <div class="mt-2">
+                                <span class="text-xs bg-gray-700 px-2 py-1 rounded">Parameter: url</span>
+                                <span class="text-xs bg-gray-700 px-2 py-1 rounded">Type: string</span>
+                                <span class="text-xs bg-gray-700 px-2 py-1 rounded">Required: Yes</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="vs-code-block">
+                        <div class="vs-header">
+                            <span>chrome.tabs.query() + sendMessage()</span>
+                        </div>
+                        <div class="vs-content">
+                            <div class="vs-code">
+                                <pre><span class="line">chrome.tabs.<span class="vs-function">query</span>({</span>
+<span class="line">  active: <span class="vs-keyword">true</span>, </span>
+<span class="line">  currentWindow: <span class="vs-keyword">true</span></span>
+<span class="line">}, (tabs) => {</span>
+<span class="line">  chrome.tabs.<span class="vs-function">sendMessage</span>(</span>
+<span class="line">    tabs[<span class="vs-number">0</span>].id, </span>
+<span class="line">    {action: <span class="vs-string">"downloadReport"</span>}</span>
+<span class="line">  );</span>
+<span class="line">});</span></pre>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-gray-800">
+                            <h4 class="font-bold text-indigo-300 mb-2">Function: chrome.tabs.query() + sendMessage()</h4>
+                            <p class="text-sm">Finds the active tab and sends a message to its content scripts.</p>
+                            <div class="mt-2">
+                                <span class="text-xs bg-gray-700 px-2 py-1 rounded">Parameter: queryInfo</span>
+                                <span class="text-xs bg-gray-700 px-2 py-1 rounded">Parameter: message</span>
+                                <span class="text-xs bg-gray-700 px-2 py-1 rounded">Callback: responseCallback</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box mt-6">
+                    <h4 class="font-bold mb-2">API Usage Analysis:</h4>
+                    <p class="line-explanation"><span class="font-bold">Proper Permissions:</span> Requires "tabs" permission in manifest.json.</p>
+                    <p class="line-explanation"><span class="font-bold">Correct Parameters:</span> Uses proper query object to find active tab.</p>
+                    <p class="line-explanation"><span class="font-bold">Error Handling:</span> No explicit error handling, which could be improved.</p>
+                    <p class="line-explanation"><span class="font-bold">Message Structure:</span> Uses clear action-based message format.</p>
+                    <p class="font-bold text-green-400 mt-2">API Usage: Correct - follows Chrome extension API specifications.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Functionality Section -->
+    <section id="functionality" class="py-20 px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Popup.js <span class="gradient-text">Functionality</span></h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Open Dashboard Function</h4>
+                    <p class="text-sm mb-3">Opens the EngageTrack dashboard in a new browser tab.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">Target URL:</span> http://localhost:5000 - Local development server
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Chrome API:</span> chrome.tabs.create() - Creates new tab
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">User Experience:</span> Direct access to full dashboard
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Considerations:</span> Hardcoded URL might need configuration for production
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Download Report Function</h4>
+                    <p class="text-sm mb-3">Triggers report generation from the content script.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">Target:</span> Active tab in current window
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Message:</span> {action: "downloadReport"} - Clear action command
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Dependency:</span> Requires content script to handle message
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Considerations:</span> No callback handling for response/errors
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Event-Driven Architecture</h4>
+                    <p class="text-sm mb-3">Uses event listeners for user interaction handling.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">Pattern:</span> Event-driven programming - Modern web standard
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Execution:</span> Non-blocking - Doesn't freeze UI
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Timing:</span> Event listeners attached when DOM is ready
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Best Practice:</span> Proper use of modern JavaScript patterns
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Extension API Integration</h4>
+                    <p class="text-sm mb-3">Leverages Chrome extension APIs for functionality.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">API Used:</span> chrome.tabs - For tab manipulation
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">API Used:</span> chrome.runtime - For message passing
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Permissions:</span> Requires "tabs" permission in manifest
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Security:</span> Follows Chrome extension security model
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Enhancements Section -->
+    <section id="enhancements" class="py-20 px-8 bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Potential <span class="gradient-text">Enhancements</span></h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Error Handling</h4>
+                    <p class="text-sm mb-3">Adding robust error handling for API calls.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">Try-Catch:</span> Wrap API calls in error handling blocks
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Fallback UI:</span> Display error messages to users
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Chrome Runtime:</span> Check chrome.runtime.lastError
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Example:</span> Handle cases where content script isn't injected
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Configuration</h4>
+                    <p class="text-sm mb-3">Making the dashboard URL configurable.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">Storage API:</span> Use chrome.storage to save settings
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Options Page:</span> Create a settings page for configuration
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Default Values:</span> Provide sensible defaults
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Example:</span> Allow different environments (dev, staging, prod)
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">UI Feedback</h4>
+                    <p class="text-sm mb-3">Providing visual feedback during operations.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">Loading States:</span> Show spinners during async operations
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Success Indicators:</span> Confirm when actions complete
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Progress Updates:</span> Show progress for longer operations
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Example:</span> Disable buttons during processing
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h4 class="font-bold text-lg mb-3">Additional Features</h4>
+                    <p class="text-sm mb-3">Expanding functionality for better user experience.</p>
+                    <div class="line-explanation">
+                        <span class="font-bold">Status Display:</span> Show current extension status
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Quick Actions:</span> Add more one-click functionalities
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Data Preview:</span> Show summary data in popup
+                    </div>
+                    <div class="line-explanation">
+                        <span class="font-bold">Example:</span> Display recent activity or stats
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12">
+                <h3 class="text-2xl font-bold mb-6">Enhanced Implementation Example</h3>
+                
+                <div class="vs-code-block">
+                    <div class="vs-header">
+                        <span>Enhanced popup.js with error handling and UI feedback</span>
+                    </div>
+                    <div class="vs-content">
+                        <div class="vs-code">
+                            <pre><span class="line"><span class="vs-comment">// Enhanced popup.js with error handling and UI feedback</span></span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment">// Function to show a status message in the popup</span></span>
+<span class="line"><span class="vs-keyword">function</span> <span class="vs-function">showStatus</span>(message, isError = <span class="vs-keyword">false</span>) {</span>
+<span class="line">  <span class="vs-keyword">const</span> statusElement = document.<span class="vs-function">getElementById</span>(<span class="vs-string">'status-message'</span>) ||</span>
+<span class="line">    <span class="vs-function">createStatusElement</span>();</span>
+<span class="line">  </span>
+<span class="line">  statusElement.textContent = message;</span>
+<span class="line">  statusElement.style.color = isError ? <span class="vs-string">'#e53e3e'</span> : <span class="vs-string">'#38a169'</span>;</span>
+<span class="line">  statusElement.style.display = <span class="vs-string">'block'</span>;</span>
+<span class="line">  </span>
+<span class="line">  <span class="vs-comment">// Auto-hide after 3 seconds</span></span>
+<span class="line">  <span class="vs-keyword">setTimeout</span>(() => {</span>
+<span class="line">    statusElement.style.display = <span class="vs-string">'none'</span>;</span>
+<span class="line">  }, <span class="vs-number">3000</span>);</span>
+<span class="line">}</span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment">// Open Dashboard with error handling</span></span>
+<span class="line">document.<span class="vs-function">getElementById</span>(<span class="vs-string">'open-dashboard'</span>).<span class="vs-function">addEventListener</span>(<span class="vs-string">'click'</span>, <span class="vs-keyword">async</span> () => {</span>
+<span class="line">  <span class="vs-keyword">try</span> {</span>
+<span class="line">    <span class="vs-keyword">await</span> chrome.tabs.<span class="vs-function">create</span>({url: <span class="vs-string">'http://localhost:5000'</span>});</span>
+<span class="line">    <span class="vs-function">showStatus</span>(<span class="vs-string">'Dashboard opened successfully!'</span>);</span>
+<span class="line">  } <span class="vs-keyword">catch</span> (error) {</span>
+<span class="line">    <span class="vs-function">showStatus</span>(<span class="vs-string">'Failed to open dashboard: '</span> + error.message, <span class="vs-keyword">true</span>);</span>
+<span class="line">  }</span>
+<span class="line">});</span>
+<span class="line"></span>
+<span class="line"><span class="vs-comment">// Download Report with enhanced error handling</span></span>
+<span class="line">document.<span class="vs-function">getElementById</span>(<span class="vs-string">'download-report'</span>).<span class="vs-function">addEventListener</span>(<span class="vs-string">'click'</span>, <span class="vs-keyword">async</span> () => {</span>
+<span class="line">  <span class="vs-keyword">const</span> button = <span class="vs-keyword">this</span>;</span>
+<span class="line">  <span class="vs-keyword">const</span> originalText = button.textContent;</span>
+<span class="line">  </span>
+<span class="line">  <span class="vs-comment">// Show loading state</span></span>
+<span class="line">  button.textContent = <span class="vs-string">'Generating...'</span>;</span>
+<span class="line">  button.disabled = <span class="vs-keyword">true</span>;</span>
+<span class="line">  </span>
+<span class="line">  <span class="vs-keyword">try</span> {</span>
+<span class="line">    <span class="vs-keyword">const</span> tabs = <span class="vs-keyword">await</span> chrome.tabs.<span class="vs-function">query</span>({</span>
+<span class="line">      active: <span class="vs-keyword">true</span>, </span>
+<span class="line">      currentWindow: <span class="vs-keyword">true</span></span>
+<span class="line">    });</span>
+<span class="line">    </span>
+<span class="line">    <span class="vs-keyword">if</span> (tabs.length === <span class="vs-number">0</span>) {</span>
+<span class="line">      <span class="vs-keyword">throw</span> <span class="vs-keyword">new</span> <span class="vs-function">Error</span>(<span class="vs-string">'No active tab found'</span>);</span>
+<span class="line">    }</span>
+<span class="line">    </span>
+<span class="line">    <span class="vs-comment">// Send message and wait for response</span></span>
+<span class="line">    <span class="vs-keyword">const</span> response = <span class="vs-keyword">await</span> chrome.tabs.<span class="vs-function">sendMessage</span>(tabs[<span class="vs-number">0</span>].id, {</span>
+<span class="line">      action: <span class="vs-string">"downloadReport"</span></span>
+<span class="line">    });</span>
+<span class="line">    </span>
+<span class="line">    <span class="vs-function">showStatus</span>(response.success ? </span>
+<span class="line">      <span class="vs-string">'Report downloaded successfully!'</span> : </span>
+<span class="line">      <span class="vs-string">'Failed to generate report'</span></span>
+<span class="line">    );</span>
+<span class="line">    </span>
+<span class="line">  } <span class="vs-keyword">catch</span> (error) {</span>
+<span class="line">    <span class="vs-function">showStatus</span>(<span class="vs-string">'Error: '</span> + error.message, <span class="vs-keyword">true</span>);</span>
+<span class="line">  } <span class="vs-keyword">finally</span> {</span>
+<span class="line">    <span class="vs-comment">// Restore button state</span></span>
+<span class="line">    button.textContent = originalText;</span>
+<span class="line">    button.disabled = <span class="vs-keyword">false</span>;</span>
+<span class="line">  }</span>
+<span class="line">});</span></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="py-12 px-8 text-center">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-center mb-6">
+                <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-4">
+                    <i class="fas fa-code text-white"></i>
+                </div>
+            </div>
+            
+            <p class="mb-6">JavaScript functionality for EngageTrack Chrome extension popup</p>
+            
+            <div class="flex justify-center space-x-6 mb-6">
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-github"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-discord"></i></a>
+            </div>
+            
+            <p class="text-sm">© 2025 EngageTrack. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Initialize particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#6366f1" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#6366f1",
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                }
+            },
+            retina_detect: true
+        });
+    </script>
+    <style>
+    /* === Floating Back Button Styles === */
+    .bottom-back-btn {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 26px;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(6px);
+    }
+
+    .bottom-back-btn:hover {
+        background: linear-gradient(135deg, #4f46e5, #4338ca);
+        transform: translateY(-6px) scale(1.08);
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.6);
+    }
+
+    .bottom-back-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Pulse Animation */
+    .bottom-back-btn.pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.6);
+        }
+        70% {
+            box-shadow: 0 0 0 18px rgba(99, 102, 241, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .bottom-back-btn {
+            width: 55px;
+            height: 55px;
+            font-size: 22px;
+            bottom: 20px;
+            right: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .bottom-back-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            bottom: 15px;
+            right: 15px;
+        }
+    }
+</style>
+
+<!-- Floating Back Button -->
+<button class="bottom-back-btn pulse" id="backBtn">
+    <i class="fas fa-arrow-left"></i>
+</button>
+
+<script>
+    const backBtn = document.getElementById('backBtn');
+
+    // Back functionality with fade-out
+    function goBack() {
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => window.history.back(), 300);
+    }
+
+    backBtn.addEventListener('click', goBack);
+
+    // Page load fade-in
+    window.addEventListener('load', () => {
+        document.body.style.opacity = '1';
+        document.body.style.transition = 'opacity 0.5s ease';
+    });
+
+    // Press ESC key to go back
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') goBack();
+    });
+
+    // Scroll effect (button shrinks slightly)
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 100) {
+            backBtn.style.transform = 'scale(0.9)';
+        } else {
+            backBtn.style.transform = 'scale(1)';
+        }
+    });
+</script>
+
+</body>
+</html>

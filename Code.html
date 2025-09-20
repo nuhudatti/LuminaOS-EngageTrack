@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EngageTrack Learning Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --accent: #f97316;
+            --vs-bg: #1e1e1e;
+            --vs-header: #2d2d2d;
+            --vs-tab: #252526;
+            --vs-tab-active: #1e1e1e;
+            --vs-text: #d4d4d4;
+            --vs-keyword: #569cd6;
+            --vs-function: #dcdcaa;
+            --vs-string: #ce9178;
+            --vs-comment: #6a9955;
+            --vs-number: #b5cea8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            background-color: #0f172a;
+            overflow-x: hidden;
+        }
+        
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+        
+        .folder {
+            color: #ffd700;
+            transition: all 0.3s ease;
+        }
+        
+        .file {
+            color: #87ceeb;
+            transition: all 0.3s ease;
+        }
+        
+        .folder:hover, .file:hover {
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+        
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #6366f1, #06b6d4, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: gradient 5s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 15px); }
+            100% { transform: translate(0, -0px); }
+        }
+        
+        .hologram {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hologram::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0.1), rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+            transform: rotate(45deg);
+            animation: shine 3s infinite linear;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        
+        .structure-container {
+            perspective: 1000px;
+        }
+        
+        .structure-item {
+            transition: transform 0.5s ease;
+        }
+        
+        .structure-item:hover {
+            transform: translateZ(20px);
+        }
+        
+        .cyber-border {
+            border: 1px solid #6366f1;
+            box-shadow: 0 0 10px #6366f1, inset 0 0 5px #6366f1;
+        }
+        
+        /* VS Code themed modal */
+        .vs-modal {
+            background-color: var(--vs-bg);
+            color: var(--vs-text);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .vs-header {
+            background-color: var(--vs-header);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        
+        .vs-tabs {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .vs-tab {
+            background-color: var(--vs-tab);
+            padding: 6px 12px;
+            border-radius: 4px 4px 0 0;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .vs-tab.active {
+            background-color: var(--vs-tab-active);
+        }
+        
+        .vs-content {
+            padding: 0;
+            overflow: auto;
+        }
+        
+        .vs-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            counter-reset: line;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .vs-code pre {
+            padding: 16px;
+            margin: 0;
+        }
+        
+        .vs-code .line {
+            display: block;
+            min-height: 1.2em;
+        }
+        
+        .vs-code .line::before {
+            counter-increment: line;
+            content: counter(line);
+            display: inline-block;
+            width: 40px;
+            padding-right: 16px;
+            margin-right: 16px;
+            color: #6e7681;
+            text-align: right;
+            border-right: 1px solid #404040;
+        }
+        
+        .vs-keyword { color: var(--vs-keyword); }
+        .vs-function { color: var(--vs-function); }
+        .vs-string { color: var(--vs-string); }
+        .vs-comment { color: var(--vs-comment); font-style: italic; }
+        .vs-number { color: var(--vs-number); }
+        .vs-operator { color: #d4d4d4; }
+        .vs-parameter { color: #9cdcfe; }
+        
+        .vs-footer {
+            background-color: var(--vs-header);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid #3c3c3c;
+        }
+        
+        .explore-btn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .explore-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .vs-modal {
+                width: 95% !important;
+                height: 80% !important;
+            }
+            
+            .vs-code {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-200">
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-opacity-90 bg-gray-900 backdrop-filter backdrop-blur-lg py-4 px-8 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-3">
+                <i class="fas fa-brain text-white"></i>
+            </div>
+            <span class="text-xl font-bold gradient-text">EngageTrack</span>
+        </div>
+        
+        <div class="hidden md:flex space-x-8">
+            <a href="#overview" class="hover:text-indigo-400 transition">Overview</a>
+            <a href="#structure" class="hover:text-indigo-400 transition">Structure</a>
+            <a href="#features" class="hover:text-indigo-400 transition">Features</a>
+            <a href="#setup" class="hover:text-indigo-400 transition">Setup</a>
+        </div>
+        
+        <a href="./Download/EngageTrack.zip" download class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg transition">
+            <i class="fas fa-download mr-2"></i> Get Full Code
+        </a>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-8 text-center">
+        <h1 class="text-5xl md:text-7xl font-bold mb-6">
+            <span class="gradient-text">EngageTrack</span> Learning Portal
+        </h1>
+        <p class="text-xl md:text-2xl max-w-3xl mx-auto mb-10">
+            Master the next-generation meeting engagement analytics platform with our immersive learning experience.
+        </p>
+        
+        <div class="max-w-4xl mx-auto hologram rounded-2xl overflow-hidden p-1">
+            <div class="bg-gray-900 bg-opacity-80 rounded-2xl p-8">
+                <div class="flex justify-center mb-6">
+                    <div class="pulse w-4 h-4 bg-red-500 rounded-full mr-2"></div>
+                    <div class="w-4 h-4 bg-yellow-500 rounded-full mr-2"></div>
+                    <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                </div>
+                <div class="text-left font-mono text-sm md:text-md bg-gray-800 p-6 rounded-lg">
+                    <p class="text-green-400">$ <span class="typing-text"></span><span class="cursor">|</span></p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Overview Section -->
+    <section id="overview" class="py-20 px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Project <span class="gradient-text">Overview</span></h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-16">
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4">The Challenge</h3>
+                    <p class="mb-4">Digital meetings lack the engagement and insights of in-person interactions, leading to:</p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Zoom fatigue and cognitive overload</li>
+                        <li>Miscommunication due to lack of tone analysis</li>
+                        <li>Wasted meetings with no memory or actionable insights</li>
+                    </ul>
+                </div>
+                
+                <div class="card p-8">
+                    <h3 class="text-2xl font-bold mb-4">The Solution</h3>
+                    <p class="mb-4">EngageTrack is the first AI-native cognitive meeting OS that transforms calls into measurable, analyzable experiences:</p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Real-time engagement analytics</li>
+                        <li>Fatigue detection and attention tracking</li>
+                        <li>Automated summaries and action item extraction</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card p-8">
+                <h3 class="text-2xl font-bold mb-6 text-center">How It Works</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="w-16 h-16 mx-auto bg-indigo-600 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-download text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">Install Extension</h4>
+                        <p class="text-sm">Add the EngageTrack browser extension</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-16 h-16 mx-auto bg-indigo-600 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-video text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">Join Meeting</h4>
+                        <p class="text-sm">Start your meeting as usual</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-16 h-16 mx-auto bg-indigo-600 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-chart-line text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">Real-Time Analysis</h4>
+                        <p class="text-sm">AI analyzes engagement and sentiment</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-16 h-16 mx-auto bg-indigo-600 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-file-alt text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">Get Insights</h4>
+                        <p class="text-sm">Receive comprehensive reports</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Structure Section -->
+    <section id="structure" class="py-20 px-8 bg-gray-900 bg-opacity-50">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-center">Project <span class="gradient-text">Structure</span></h2>
+            <p class="text-center mb-12 max-w-2xl mx-auto">Explore the carefully crafted architecture of EngageTrack. Click on any item to learn more about its purpose and implementation.</p>
+            
+            <div class="structure-container">
+                <!-- Extension Folder -->
+                <div class="card p-6 mb-8">
+                    <div class="flex items-center mb-4" onclick="toggleFolder('extension')">
+                        <i class="fas fa-folder folder text-2xl mr-3"></i>
+                        <h3 class="text-xl font-bold">extension/</h3>
+                        <i class="fas fa-chevron-down ml-2 transform transition-transform" id="extension-arrow"></i>
+                    </div>
+                    
+                    <div id="extension-contents" class="pl-10 hidden">
+                        <div class="mb-4 flex items-center" onclick="showCode('manifest')">
+                            <i class="fas fa-file-code file mr-3"></i>
+                            <span>manifest.json</span>
+                        </div>
+                        
+                        <div class="mb-4 flex items-center" onclick="showCode('content')">
+                            <i class="fas fa-file-code file mr-3"></i>
+                            <span>content.js</span>
+                        </div>
+                        
+                        <div class="mb-4 flex items-center" onclick="showCode('background')">
+                            <i class="fas fa-file-code file mr-3"></i>
+                            <span>background.js</span>
+                        </div>
+                        
+                        <div class="mb-4 flex items-center" onclick="showCode('popup')">
+                            <i class="fas fa-file-code file mr-3"></i>
+                            <span>popup.html</span>
+                        </div>
+                        
+                        <div class="mb-4 flex items-center" onclick="showCode('popupjs')">
+                            <i class="fas fa-file-code file mr-3"></i>
+                            <span>popup.js</span>
+                        </div>
+                        
+                        <div class="flex items-center" onclick="toggleFolder('icons')">
+                            <i class="fas fa-folder folder mr-3"></i>
+                            <span>icons/</span>
+                            <i class="fas fa-chevron-down ml-2 transform transition-transform" id="icons-arrow"></i>
+                        </div>
+                        
+                        <div id="icons-contents" class="pl-8 mt-2 hidden">
+                            <div class="mb-2 flex items-center" onclick="showCode('icon16')">
+                                <i class="fas fa-image file mr-3"></i>
+                                <span>icon16.png</span>
+                            </div>
+                            <div class="mb-2 flex items-center" onclick="showCode('icon48')">
+                                <i class="fas fa-image file mr-3"></i>
+                                <span>icon48.png</span>
+                            </div>
+                            <div class="flex items-center" onclick="showCode('icon128')">
+                                <i class="fas fa-image file mr-3"></i>
+                                <span>icon128.png</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Python Files -->
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="card p-6">
+                        <div class="flex items-center mb-4" onclick="showCode('app')">
+                            <i class="fas fa-file-code file text-2xl mr-3"></i>
+                            <h3 class="text-xl font-bold">app.py</h3>
+                        </div>
+                        <p class="text-sm">Main Flask server providing API endpoints for the extension</p>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <div class="flex items-center mb-4" onclick="showCode('video')">
+                            <i class="fas fa-file-code file text-2xl mr-3"></i>
+                            <h3 class="text-xl font-bold">engage_track_video.py</h3>
+                        </div>
+                        <p class="text-sm">Video processing logic for face and hand detection</p>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <div class="flex items-center mb-4" onclick="showCode('logic')">
+                            <i class="fas fa-file-code file text-2xl mr-3"></i>
+                            <h3 class="text-xl font-bold">engagement_logic.py</h3>
+                        </div>
+                        <p class="text-sm">Engagement detection algorithms and state machines</p>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <div class="flex items-center mb-4" onclick="showCode('utils')">
+                            <i class="fas fa-file-code file text-2xl mr-3"></i>
+                            <h3 class="text-xl font-bold">utils.py</h3>
+                        </div>
+                        <p class="text-sm">Utility functions for report generation and helpers</p>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <div class="flex items-center mb-4" onclick="showCode('config')">
+                            <i class="fas fa-file-code file text-2xl mr-3"></i>
+                            <h3 class="text-xl font-bold">config.py</h3>
+                        </div>
+                        <p class="text-sm">Configuration constants and thresholds</p>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <div class="flex items-center mb-4" onclick="showCode('requirements')">
+                            <i class="fas fa-file-code file text-2xl mr-3"></i>
+                            <h3 class="text-xl font-bold">requirements.txt</h3>
+                        </div>
+                        <p class="text-sm">Python dependencies listing</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- VS Code Modal -->
+    <div id="code-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50 p-4">
+        <div class="vs-modal w-full max-w-4xl h-3/4 flex flex-col">
+            <div class="vs-header">
+                <div class="vs-tabs">
+                    <div class="vs-tab active" id="modal-tab">manifest.json</div>
+                </div>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="vs-content flex-1 overflow-auto">
+                <div class="vs-code">
+                    <pre id="modal-code"></pre>
+                </div>
+            </div>
+            
+            <div class="vs-footer">
+                <button class="explore-btn" id="explore-btn">
+                    <i class="fas fa-external-link-alt"></i> Explore Full Code
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Features Section -->
+    <section id="features" class="py-20 px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Key <span class="gradient-text">Features</span></h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-indigo-600 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-tachometer-alt text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Real-time Analytics</h3>
+                    <p>Live engagement scoring and metrics with beautiful visualizations</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-indigo-600 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-camera text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Automated Capture</h3>
+                    <p>No manual screen selection required for meeting capture</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-indigo-600 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-file-pdf text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Comprehensive Reports</h3>
+                    <p>Detailed PDF reports with visualizations and actionable insights</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-indigo-600 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-shield-alt text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Privacy Focused</h3>
+                    <p>All processing happens locally on your machine</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-indigo-600 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-plug text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Multi-Platform</h3>
+                    <p>Works with Google Meet, Zoom, Teams, and Webex</p>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="w-20 h-20 mx-auto bg-indigo-600 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-robot text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">AI Powered</h3>
+                    <p>Advanced AI algorithms for engagement detection</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Setup Section -->
+    <section id="setup" class="py-20 px-8 bg-gray-900 bg-opacity-50">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">Setup <span class="gradient-text">Instructions</span></h2>
+            
+            <div class="card p-8">
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4">1. Install Dependencies</h3>
+                    <div class="bg-gray-800 p-6 rounded-lg font-mono">
+                        <p class="text-green-400">$ pip install -r requirements.txt</p>
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4">2. Environment Variables</h3>
+                    <div class="bg-gray-800 p-6 rounded-lg font-mono">
+                        <p class="text-gray-400"># Create a .env file with your API keys:</p>
+                        <p class="text-blue-400">ASSEMBLY_API_KEY=your_assemblyai_api_key</p>
+                        <p class="text-blue-400">GEMINI_API_KEY=your_gemini_api_key</p>
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4">3. Run the Server</h3>
+                    <div class="bg-gray-800 p-6 rounded-lg font-mono">
+                        <p class="text-green-400">$ python app.py</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-2xl font-bold mb-4">4. Load the Extension</h3>
+                    <ul class="list-decimal pl-5 space-y-2">
+                        <li>Open Chrome and go to <code class="bg-gray-700 px-2 py-1 rounded">chrome://extensions/</code></li>
+                        <li>Enable "Developer mode"</li>
+                        <li>Click "Load unpacked" and select the <code class="bg-gray-700 px-2 py-1 rounded">extension/</code> folder</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="py-12 px-8 text-center">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-center mb-6">
+                <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center mr-4">
+                    <i class="fas fa-brain text-white"></i>
+                </div>
+            </div>
+            
+            <p class="mb-6">The next-generation meeting engagement analytics platform</p>
+            
+            <div class="flex justify-center space-x-6 mb-6">
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-github"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-xl hover:text-indigo-400"><i class="fab fa-discord"></i></a>
+            </div>
+            
+            <p class="text-sm">© 2025 EngageTrack. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Initialize particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#6366f1" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#6366f1",
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                }
+            },
+            retina_detect: true
+        });
+        
+        // Typing effect
+        const texts = [
+            "python app.py",
+            "Starting EngageTrack server...",
+            "Server running on http://localhost:5000"
+        ];
+        let textIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        let typingDelay = 100;
+        
+        function typeText() {
+            const currentText = texts[textIndex];
+            const typingElement = document.querySelector('.typing-text');
+            
+            if (isDeleting) {
+                typingElement.textContent = currentText.substring(0, charIndex - 1);
+                charIndex--;
+                typingDelay = 50;
+            } else {
+                typingElement.textContent = currentText.substring(0, charIndex + 1);
+                charIndex++;
+                typingDelay = 100;
+            }
+            
+            if (!isDeleting && charIndex === currentText.length) {
+                isDeleting = true;
+                typingDelay = 1500;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                textIndex = (textIndex + 1) % texts.length;
+                typingDelay = 500;
+            }
+            
+            setTimeout(typeText, typingDelay);
+        }
+        
+        // Folder toggle functionality
+        function toggleFolder(folderId) {
+            const contents = document.getElementById(`${folderId}-contents`);
+            const arrow = document.getElementById(`${folderId}-arrow`);
+            
+            if (contents.classList.contains('hidden')) {
+                contents.classList.remove('hidden');
+                arrow.classList.add('rotate-180');
+            } else {
+                contents.classList.add('hidden');
+                arrow.classList.remove('rotate-180');
+            }
+        }
+        
+        // Modal functionality
+        function showCode(fileId) {
+            const modal = document.getElementById('code-modal');
+            const title = document.getElementById('modal-tab');
+            const codeElement = document.getElementById('modal-code');
+            const exploreBtn = document.getElementById('explore-btn');
+            
+            // Sample code for demonstration with syntax highlighting
+            const codeSamples = {
+                manifest: {
+  name: "manifest.json",
+  code: `{
+  <span class="vs-keyword">"manifest_version"</span>: <span class="vs-number">3</span>,
+  <span class="vs-keyword">"name"</span>: <span class="vs-string">"EngageTrack - AI-Powered Engagement Analytics"</span>,
+  <span class="vs-keyword">"version"</span>: <span class="vs-string">"1.0"</span>,
+  <span class="vs-keyword">"description"</span>: <span class="vs-string">"Real-time engagement tracking for online meetings with AI-powered analytics"</span>,
+  <span class="vs-keyword">"permissions"</span>: [
+    <span class="vs-string">"activeTab"</span>,
+    <span class="vs-string">"scripting"</span>
+  ],
+  <span class="vs-keyword">"host_permissions"</span>: [
+    <span class="vs-string">"http://localhost:5000/*"</span>,
+    <span class="vs-string">"https://cdnjs.cloudflare.com/*"</span>,
+    <span class="vs-string">"http://127.0.0.1:5000/*"</span>
+  ],
+  <span class="vs-keyword">"content_scripts"</span>: [
+    {
+      <span class="vs-keyword">"matches"</span>: [
+        <span class="vs-string">"https://meet.google.com/*"</span>,
+        <span class="vs-string">"https://zoom.us/*"</span>,
+        <span class="vs-string">"https://*.zoom.us/*"</span>,
+        <span class="vs-string">"https://teams.microsoft.com/*"</span>,
+        <span class="vs-string">"https://*.webex.com/*"</span>
+      ],
+      <span class="vs-keyword">"js"</span>: [<span class="vs-string">"content.js"</span>],
+      <span class="vs-keyword">"run_at"</span>: <span class="vs-string">"document_end"</span>
+    }
+  ],
+  <span class="vs-keyword">"action"</span>: {
+    <span class="vs-keyword">"default_title"</span>: <span class="vs-string">"EngageTrack"</span>,
+    <span class="vs-keyword">"default_popup"</span>: <span class="vs-string">"popup.html"</span>
+  },
+  <span class="vs-keyword">"web_accessible_resources"</span>: [
+    {
+      <span class="vs-keyword">"resources"</span>: [<span class="vs-string">"icons/*"</span>],
+      <span class="vs-keyword">"matches"</span>: [<span class="vs-string">"<all_urls>"</span>]
+    }
+  ]
+}`,
+                    link: "Code Explain/Extention/manifest.html"
+                },
+                content: {
+  name: "content",
+  code: `<span class="vs-comment">// Professional EngageTrack Chrome Extension</span>
+<span class="vs-keyword">class</span> <span class="vs-class">EngageTrackExtension</span> {
+    <span class="vs-keyword">constructor</span>() {
+        <span class="vs-keyword">this</span>.isCapturing = <span class="vs-literal">false</span>;
+        <span class="vs-keyword">this</span>.isExpanded = <span class="vs-literal">false</span>;
+        <span class="vs-keyword">this</span>.video = <span class="vs-literal">null</span>;
+        <span class="vs-keyword">this</span>.canvas = <span class="vs-literal">null</span>;
+        <span class="vs-keyword">this</span>.ctx = <span class="vs-literal">null</span>;
+        <span class="vs-keyword">this</span>.processInterval = <span class="vs-literal">null</span>;
+        <span class="vs-keyword">this</span>.serverStatus = <span class="vs-string">'disconnected'</span>;
+        <span class="vs-keyword">this</span>.activities = [<span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>];
+        <span class="vs-keyword">this</span>.events = [];
+        
+        <span class="vs-keyword">this</span>.initUI();
+        <span class="vs-keyword">this</span>.checkServerConnection();
+    }
+
+    <span class="vs-function">initUI</span>() {
+        <span class="vs-comment">// Create and inject the UI</span>
+        <span class="vs-keyword">this</span>.uiElement = document.<span class="vs-function">createElement</span>(<span class="vs-string">'div'</span>);
+        <span class="vs-keyword">this</span>.uiElement.id = <span class="vs-string">'engagetrack-extension'</span>;
+        <span class="vs-keyword">this</span>.uiElement.innerHTML = \` ... big HTML block ... \`;
+        document.body.<span class="vs-function">appendChild</span>(<span class="vs-keyword">this</span>.uiElement);
+
+        <span class="vs-comment">// Add Font Awesome if not already loaded</span>
+        <span class="vs-keyword">if</span> (!document.<span class="vs-function">querySelector</span>(<span class="vs-string">'#font-awesome-css'</span>)) {
+            <span class="vs-keyword">const</span> faLink = document.<span class="vs-function">createElement</span>(<span class="vs-string">'link'</span>);
+            faLink.id = <span class="vs-string">'font-awesome-css'</span>;
+            faLink.rel = <span class="vs-string">'stylesheet'</span>;
+            faLink.href = <span class="vs-string">'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'</span>;
+            document.head.<span class="vs-function">appendChild</span>(faLink);
+        }
+
+        <span class="vs-comment">// Add our styles</span>
+        <span class="vs-keyword">this</span>.injectStyles();
+        
+        <span class="vs-comment">// Set up event listeners</span>
+        <span class="vs-keyword">this</span>.setupEventListeners();
+    }
+
+    <span class="vs-function">injectStyles</span>() {
+        <span class="vs-keyword">const</span> style = document.<span class="vs-function">createElement</span>(<span class="vs-string">'style'</span>);
+        style.textContent = \` ... CSS styles ... \`;
+        document.head.<span class="vs-function">appendChild</span>(style);
+    }
+
+    <span class="vs-function">setupEventListeners</span>() {
+        <span class="vs-comment">// Toggle button</span>
+        document.<span class="vs-function">getElementById</span>(<span class="vs-string">'et-toggle-button'</span>)
+            .<span class="vs-function">addEventListener</span>(<span class="vs-string">'click'</span>, (e) => {
+                e.<span class="vs-function">stopPropagation</span>();
+                <span class="vs-keyword">this</span>.toggleExpanded();
+        });
+
+        <span class="vs-comment">// Start button</span>
+        document.<span class="vs-function">getElementById</span>(<span class="vs-string">'et-start-btn'</span>)
+            .<span class="vs-function">addEventListener</span>(<span class="vs-string">'click'</span>, () => {
+                <span class="vs-keyword">this</span>.startSession();
+        });
+
+        <span class="vs-comment">// End button</span>
+        document.<span class="vs-function">getElementById</span>(<span class="vs-string">'et-end-btn'</span>)
+            .<span class="vs-function">addEventListener</span>(<span class="vs-string">'click'</span>, () => {
+                <span class="vs-keyword">this</span>.endSession();
+        });
+
+        <span class="vs-comment">// Close when clicking outside</span>
+        document.<span class="vs-function">addEventListener</span>(<span class="vs-string">'click'</span>, (e) => {
+            <span class="vs-keyword">if</span> (!<span class="vs-keyword">this</span>.uiElement.<span class="vs-function">contains</span>(e.target) && <span class="vs-keyword">this</span>.isExpanded) {
+                <span class="vs-keyword">this</span>.collapse();
+            }
+        });
+    }
+
+    <span class="vs-function">toggleExpanded</span>() { ... }
+    <span class="vs-function">expand</span>() { ... }
+    <span class="vs-function">collapse</span>() { ... }
+
+    <span class="vs-function">checkServerConnection</span>() { ... }
+    <span class="vs-function">updateStatus</span>(status, text) { ... }
+    <span class="vs-function">updateMetrics</span>(activities) { ... }
+
+    <span class="vs-function">startSession</span>() { ... }
+    <span class="vs-function">startScreenCapture</span>() { ... }
+    <span class="vs-function">processVideo</span>() { ... }
+    <span class="vs-function">addActivity</span>(message, type = <span class="vs-string">'info'</span>) { ... }
+    <span class="vs-function">endSession</span>() { ... }
+    <span class="vs-function">downloadReport</span>() { ... }
+}
+
+<span class="vs-comment">// Initialize the extension when the page loads</span>
+<span class="vs-keyword">if</span> (document.readyState === <span class="vs-string">'loading'</span>) {
+    document.<span class="vs-function">addEventListener</span>(<span class="vs-string">'DOMContentLoaded'</span>, () => {
+        <span class="vs-keyword">new</span> <span class="vs-class">EngageTrackExtension</span>();
+    });
+} <span class="vs-keyword">else</span> {
+    <span class="vs-keyword">new</span> <span class="vs-class">EngageTrackExtension</span>();
+}`,
+                    link: "Code Explain/Extention/content.html"
+                },
+                background: {
+  name: "background.js",
+  code: `<span class="vs-comment">// Background script for handling messages</span>
+chrome.runtime.onMessage.<span class="vs-function">addListener</span>((request, sender, sendResponse) => {
+  <span class="vs-keyword">if</span> (request.action === <span class="vs-string">"getStatus"</span>) {
+    sendResponse({ isCapturing: <span class="vs-literal">false</span> });
+  }
+  <span class="vs-keyword">return</span> <span class="vs-literal">true</span>;
+});`,
+link: "Code Explain/Extention/background.html"
+},
+
+popup: {
+  name: "popup.html",
+  code: `&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;style&gt;
+    body { width: 200px; padding: 10px; text-align: center; font-family: Arial, sans-serif; }
+    button { width: 100%; margin: 5px 0; padding: 8px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #5a6fd5; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h3&gt;<span class="vs-string">LuminaOS EngageTrack</span>&lt;/h3&gt;
+  &lt;button id=<span class="vs-string">"open-dashboard"</span>&gt;Open Dashboard&lt;/button&gt;
+  &lt;button id=<span class="vs-string">"download-report"</span>&gt;Download Report&lt;/button&gt;
+  
+  &lt;script src=<span class="vs-string">"popup.js"</span>&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;`,
+link: "Code Explain/Extention/popup.html"
+},
+
+
+popupjs: {
+  name: "popup.js",
+  code: `<span class="vs-comment">// When "Open Dashboard" is clicked</span>
+document.getElementById(<span class="vs-string">'open-dashboard'</span>).addEventListener(<span class="vs-string">'click'</span>, () =&gt; {
+  chrome.tabs.create({url: <span class="vs-string">'http://localhost:5000'</span>});
+});
+
+<span class="vs-comment">// When "Download Report" is clicked</span>
+document.getElementById(<span class="vs-string">'download-report'</span>).addEventListener(<span class="vs-string">'click'</span>, () =&gt; {
+  chrome.tabs.query({active: <span class="vs-boolean">true</span>, currentWindow: <span class="vs-boolean">true</span>}, (tabs) =&gt; {
+    chrome.tabs.sendMessage(tabs[0].id, {action: <span class="vs-string">"downloadReport"</span>});
+  });
+});`,
+link: "Code Explain/Extention/popupJS.html"
+},
+
+
+app: {
+  name: "app.py",
+  code: `<span class="vs-keyword">from</span> flask <span class="vs-keyword">import</span> Flask, request, jsonify, send_file
+<span class="vs-keyword">from</span> flask_cors <span class="vs-keyword">import</span> CORS
+<span class="vs-keyword">import</span> base64
+<span class="vs-keyword">import</span> cv2
+<span class="vs-keyword">import</span> numpy <span class="vs-keyword">as</span> np
+<span class="vs-keyword">import</span> threading
+<span class="vs-keyword">import</span> time
+<span class="vs-keyword">import</span> os
+<span class="vs-keyword">from</span> engage_track_video <span class="vs-keyword">import</span> EngageTrackVideoProcessor
+<span class="vs-keyword">from</span> utils <span class="vs-keyword">import</span> generate_full_report
+<span class="vs-keyword">import</span> json
+<span class="vs-keyword">from</span> waitress <span class="vs-keyword">import</span> serve
+<span class="vs-keyword">import</span> logging
+
+<span class="vs-comment"># Configure logging</span>
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+app = Flask(__name__)
+CORS(app)
+
+<span class="vs-comment"># Global processor instance</span>
+processor = <span class="vs-keyword">None</span>
+session_active = <span class="vs-boolean">False</span>
+api_key = os.environ.get(<span class="vs-string">"ASSEMBLY_API_KEY"</span>)
+
+@app.route(<span class="vs-string">'/api/start_session'</span>, methods=[<span class="vs-string">'POST'</span>])
+<span class="vs-keyword">def</span> start_session():
+    <span class="vs-keyword">global</span> processor, session_active
+    <span class="vs-keyword">if</span> session_active:
+        <span class="vs-keyword">return</span> jsonify({<span class="vs-string">"status"</span>: <span class="vs-string">"error"</span>, <span class="vs-string">"message"</span>: <span class="vs-string">"Session already active"</span>})
+    
+    <span class="vs-keyword">try</span>:
+        processor = EngageTrackVideoProcessor(api_key)
+        session_active = <span class="vs-boolean">True</span>
+        logger.info(<span class="vs-string">"Session started successfully"</span>)
+        <span class="vs-keyword">return</span> jsonify({<span class="vs-string">"status"</span>: <span class="vs-string">"success"</span>, <span class="vs-string">"message"</span>: <span class="vs-string">"Session started"</span>})
+    <span class="vs-keyword">except</span> Exception <span class="vs-keyword">as</span> e:
+        logger.error(f<span class="vs-string">"Error starting session: {str(e)}"</span>)
+        <span class="vs-keyword">return</span> jsonify({<span class="vs-string">"status"</span>: <span class="vs-string">"error"</span>, <span class="vs-string">"message"</span>: str(e)})
+
+@app.route(<span class="vs-string">'/api/process_frame'</span>, methods=[<span class="vs-string">'POST'</span>])
+<span class="vs-keyword">def</span> process_frame():
+    <span class="vs-keyword">global</span> processor, session_active
+    <span class="vs-keyword">if</span> <span class="vs-keyword">not</span> session_active <span class="vs-keyword">or</span> processor <span class="vs-keyword">is</span> <span class="vs-keyword">None</span>:
+        <span class="vs-keyword">return</span> jsonify({<span class="vs-string">"status"</span>: <span class="vs-string">"error"</span>, <span class="vs-string">"message"</span>: <span class="vs-string">"No active session"</span>})
+    
+    <span class="vs-keyword">try</span>:
+        data = request.get_json()
+        <span class="vs-keyword">if</span> <span class="vs-string">'image'</span> <span class="vs-keyword">not</span> in data:
+            <span class="vs-keyword">return</span> jsonify({<span class="vs-string">"status"</span>: <span class="vs-string">"error"</span>, <span class="vs-string">"message"</span>: <span class="vs-string">"No image data provided"</span>})
+            
+        image_data = data[<span class="vs-string">'image'</span>].split(<span class="vs-string">','</span>)[1]
+        nparr = np.frombuffer(base64.b64decode(image_data), np.uint8)
+        frame = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+        
+        <span class="vs-keyword">if</span> frame <span class="vs-keyword">is</span> <span class="vs-keyword">None</span>:
+            <span class="vs-keyword">return</span> jsonify({<span class="vs-string">"status"</span>: <span class="vs-string">"error"</span>, <span class="vs-string">"message"</span>: <span class="vs-string">"Failed to decode image"</span>})
+        
+        <span class="vs-comment"># Process the frame</span>
+        result = processor.process_frame(frame)
+        
+        <span class="vs-comment"># Get activities and events</span>
+        activities = processor.get_activities()
+        events = processor.get_new_events()
+        
+        <span class="vs-keyword">return</span> jsonify({
+            <span class="vs-string">"status"</span>: <span class="vs-string">"success"</span>,
+            <span class="vs-string">"activities"</span>: activities,
+            <span class="vs-string">"events"</span>: events
+        })
+    <span class="vs-keyword">except</span> Exception <span class="vs-keyword">as</span> e:
+        logger.error(f<span class="vs-string">"Error processing frame: {str(e)}"</span>)
+        <span class="vs-keyword">return</span> jsonify({<span class="vs-string">"status"</span>: <span class="vs-string">"error"</span>, <span class="vs-string">"message"</span>: str(e)})
+
+@app.route(<span class="vs-string">'/api/end_session'</span>, methods=[<span class="vs-string">'POST'</span>])
+<span class="vs-keyword">def</span> end_session():
+    <span class="vs-keyword">global</span> processor, session_active
+    <span class="vs-keyword">if</span> <span class="vs-keyword">not</span> session_active <span class="vs-keyword">or</span> processor <span class="vs-keyword">is</span> <span class="vs-keyword">None</span>:
+        <span class="vs-keyword">return</span> jsonify({<span class="vs-string">"status"</span>: <span class="vs-string">"error"</span>, <span class="vs-string">"message"</span>: <span class="vs-string">"No active session"</span>})
+    
+    <span class="vs-keyword">try</span>:
+        processor.end_session()
+        session_active = <span class="vs-boolean">False</span>
+        
+        <span class="vs-comment"># Generate report</span>
+        generate_full_report(processor.transcriptions, processor.events, <span class="vs-string">"logs"</span>)
+        
+        logger.info(<span class="vs-string">"Session ended successfully"</span>)
+        <span class="vs-keyword">return</span> jsonify({
+            <span class="vs-string">"status"</span>: <span class="vs-string">"success"</span>, 
+            <span class="vs-string">"message"</span>: <span class="vs-string">"Session ended"</span>,
+            <span class="vs-string">"report_path"</span>: <span class="vs-string">"logs/engagement_report.pdf"</span>
+        })
+    <span class="vs-keyword">except</span> Exception <span class="vs-keyword">as</span> e:
+        logger.error(f<span class="vs-string">"Error ending session: {str(e)}"</span>)
+        <span class="vs-keyword">return</span> jsonify({<span class="vs-string">"status"</span>: <span class="vs-string">"error"</span>, <span class="vs-string">"message"</span>: str(e)})
+
+@app.route(<span class="vs-string">'/api/download_report'</span>, methods=[<span class="vs-string">'GET'</span>])
+<span class="vs-keyword">def</span> download_report():
+    <span class="vs-keyword">try</span>:
+        <span class="vs-keyword">return</span> send_file(<span class="vs-string">"logs/engagement_report.pdf"</span>, as_attachment=<span class="vs-boolean">True</span>)
+    <span class="vs-keyword">except</span> Exception <span class="vs-keyword">as</span> e:
+        logger.error(f<span class="vs-string">"Error downloading report: {str(e)}"</span>)
+        <span class="vs-keyword">return</span> jsonify({<span class="vs-string">"status"</span>: <span class="vs-string">"error"</span>, <span class="vs-string">"message"</span>: str(e)})
+
+@app.route(<span class="vs-string">'/api/status'</span>, methods=[<span class="vs-string">'GET'</span>])
+<span class="vs-keyword">def</span> get_status():
+    <span class="vs-keyword">global</span> processor, session_active
+    activities = [<span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>]
+    <span class="vs-keyword">if</span> processor:
+        activities = processor.get_activities()
+    
+    <span class="vs-keyword">return</span> jsonify({
+        <span class="vs-string">"session_active"</span>: session_active,
+        <span class="vs-string">"activities"</span>: activities
+    })
+
+<span class="vs-keyword">if</span> __name__ == <span class="vs-string">"__main__"</span>:
+    logger.info(<span class="vs-string">"Starting EngageTrack server on port 5000"</span>)
+    serve(app, host=<span class="vs-string">'0.0.0.0'</span>, port=5000)`,
+    link: "Code Explain/app.html"
+},
+
+
+video: {
+  name: "engage_track_video.py",
+  code: `<span class="vs-keyword">import</span> cv2
+<span class="vs-keyword">import</span> mediapipe <span class="vs-keyword">as</span> mp
+<span class="vs-keyword">import</span> numpy <span class="vs-keyword">as</span> np
+<span class="vs-keyword">import</span> time
+<span class="vs-keyword">from</span> collections <span class="vs-keyword">import</span> deque
+<span class="vs-keyword">from</span> config <span class="vs-keyword">import</span> (
+    ATTENTION_YAW_THRESHOLD, PITCH_FOCUSED_MIN_ABS_THRESHOLD,
+    HAND_RAISE_Y_THRESHOLD_FACTOR, HAND_MOVEMENT_WINDOW_FRAMES,
+    HAND_MOVEMENT_STD_THRESHOLD, OUTPUT_DIR, AUDIO_SAMPLE_RATE, AUDIO_BLOCK_DURATION, VIDEO_FPS_TARGET
+)
+<span class="vs-keyword">from</span> utils <span class="vs-keyword">import</span> get_eye_aspect_ratio, get_mouth_aspect_ratio, get_head_pose, save_csv, generate_engagement_graphs, generate_full_report
+<span class="vs-keyword">from</span> engagement_logic <span class="vs-keyword">import</span> EngagementLogic
+<span class="vs-keyword">import</span> pyaudio
+<span class="vs-keyword">import</span> websocket
+<span class="vs-keyword">import</span> json
+<span class="vs-keyword">import</span> threading
+<span class="vs-keyword">from</span> urllib.parse <span class="vs-keyword">import</span> urlencode
+<span class="vs-keyword">from</span> datetime <span class="vs-keyword">import</span> datetime
+<span class="vs-keyword">import</span> os
+
+
+<span class="vs-class">class</span> <span class="vs-class-name">EngageTrackVideoProcessor</span>:
+    <span class="vs-keyword">def</span> <span class="vs-function">__init__</span>(self, api_key):
+        self.running = <span class="vs-boolean">True</span>
+        self.shutdown_event = threading.Event()
+        self.logic = EngagementLogic(self.log_event_to_console)
+
+        <span class="vs-comment"># MediaPipe setup</span>
+        self.mp_face_mesh = mp.solutions.face_mesh.FaceMesh(
+            refine_landmarks=<span class="vs-boolean">True</span>,
+            max_num_faces=1,
+            min_detection_confidence=0.5,
+            min_tracking_confidence=0.5
+        )
+        self.mp_hands = mp.solutions.hands.Hands(
+            max_num_hands=2,
+            min_detection_confidence=0.5,
+            min_tracking_confidence=0.5
+        )
+
+        <span class="vs-comment"># State histories</span>
+        self.ear_history = deque(maxlen=50)
+        self.mar_history = deque(maxlen=50)
+        self.hand_y_positions = deque(maxlen=HAND_MOVEMENT_WINDOW_FRAMES)
+
+        <span class="vs-comment"># Webcam</span>
+        self.cap = cv2.VideoCapture(0)
+        <span class="vs-keyword">if</span> <span class="vs-operator">not</span> self.cap.isOpened():
+            print(<span class="vs-string">"❌ Could not open webcam."</span>)
+            self.running = <span class="vs-boolean">False</span>
+            self.shutdown_event.set()
+
+        <span class="vs-comment"># Storage</span>
+        self.last_transcription = <span class="vs-string">""</span>
+        self.transcriptions = []
+        self.events = deque(maxlen=100)
+        self.event_queue = deque()
+        self.current_frame = <span class="vs-constant">None</span>
+        self.frame_lock = threading.Lock()
+        self.activities = [<span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>, <span class="vs-string">"N/A"</span>, <span class="vs-string">""</span>]
+
+        <span class="vs-comment"># Audio setup</span>
+        self.api_key = api_key
+        self.audio_params = {
+            <span class="vs-string">"sample_rate"</span>: AUDIO_SAMPLE_RATE,
+            <span class="vs-string">"format_turns"</span>: <span class="vs-boolean">True</span>,
+        }
+        self.api_endpoint = f<span class="vs-string">"wss://streaming.assemblyai.com/v3/ws?{urlencode(self.audio_params)}"</span>
+        self.frames_per_buffer = 1600
+        self.audio = <span class="vs-constant">None</span>
+        self.audio_stream = <span class="vs-constant">None</span>
+        self.ws_app = <span class="vs-constant">None</span>
+        self.audio_thread = <span class="vs-constant">None</span>
+        self.recorded_frames = []
+        self.recording_lock = threading.Lock()
+
+        <span class="vs-comment"># Threads</span>
+        self.video_thread = threading.Thread(target=self.video_loop, daemon=<span class="vs-boolean">True</span>)
+        self.audio_thread = threading.Thread(target=self.audio_loop, daemon=<span class="vs-boolean">True</span>)
+        self.transcription_thread = threading.Thread(target=self.transcription_loop, daemon=<span class="vs-boolean">True</span>)
+        self.video_thread.start()
+        self.audio_thread.start()
+        self.transcription_thread.start()`,
+        link: "Code Explain/video.html",
+},
+
+
+logic: { 
+  name: "engagement_logic.py", 
+  code: `
+<span class="vs-comment"># engagement_logic.py</span>
+
+<span class="vs-keyword">import</span> time
+<span class="vs-keyword">from</span> collections <span class="vs-keyword">import</span> deque
+
+<span class="vs-comment"># Import constants from config module</span>
+<span class="vs-keyword">from</span> config <span class="vs-keyword">import</span> (
+    EAR_THRESHOLD, EAR_CONSEC_FRAMES_CLOSED, FATIGUE_BLINK_COUNT, FATIGUE_BLINK_WINDOW_SECONDS, FATIGUE_BLINK_COOLDOWN_SECONDS,
+    MAR_THRESHOLD, MAR_CONSEC_FRAMES_OPEN, FATIGUE_YAWN_COUNT, FATIGUE_YAWN_WINDOW_SECONDS, FATIGUE_YAWN_COOLDOWN_SECONDS,
+    ATTENTION_YAW_THRESHOLD, PITCH_FOCUSED_MIN_ABS_THRESHOLD, ATTENTION_CONSISTENCY_SECONDS,
+    HAND_RAISE_Y_THRESHOLD_FACTOR, HAND_RAISE_COOLDOWN_SECONDS, HAND_MOVEMENT_WINDOW_FRAMES, HAND_MOVEMENT_STD_THRESHOLD, HAND_MOVEMENT_COOLDOWN_SECONDS,
+    VIDEO_FPS_TARGET <span class="vs-comment"># Needed for HAND_MOVEMENT_WINDOW_FRAMES calculation</span>
+)
+
+<span class="vs-keyword">class</span> EngagementLogic:
+    <span class="vs-keyword">def</span> __init__(self, logger_callback):
+        self.logger = logger_callback <span class="vs-comment"># This will be EngageTrackApp.log_event</span>
+
+        <span class="vs-comment"># Attention tracking</span>
+        self._current_attention_state = <span class="vs-string">"Focused"</span>
+        self._distraction_start_time = <span class="vs-number">0</span>
+        self.last_logged_attention_state = <span class="vs-string">"Focused"</span>
+
+        <span class="vs-comment"># Hand tracking</span>
+        self.hand_events_deque = deque()
+        self.hand_cooldown_end_time = <span class="vs-number">0</span>
+        self.last_hand_raised_log_time = <span class="vs-number">0</span>
+
+        <span class="vs-comment"># Fatigue tracking</span>
+        self.yawn_events_deque = deque()
+        self.yawn_cooldown_end_time = <span class="vs-number">0</span>
+
+        self.blink_events_deque = deque()
+        self.blink_cooldown_end_time = <span class="vs-number">0</span>
+
+        <span class="vs-comment"># Raw blink/yawn state</span>
+        self._is_eye_closed = <span class="vs-boolean">False</span>
+        self._frames_eye_closed = <span class="vs-number">0</span>
+        self._is_mouth_open = <span class="vs-boolean">False</span>
+        self._frames_mouth_open = <span class="vs-number">0</span>
+
+    <span class="vs-keyword">def</span> _now(self):
+        <span class="vs-string">"""Helper to get current time."""</span>
+        <span class="vs-keyword">return</span> time.time()
+
+    <span class="vs-keyword">def</span> update_attention(self, is_currently_focused: bool, current_yaw: float, current_pitch: float):
+        <span class="vs-string">"""Updates attention state with state machine."""</span>
+        now = self._now()
+
+        <span class="vs-comment"># Focused → Distracted</span>
+        <span class="vs-keyword">if</span> self._current_attention_state == <span class="vs-string">"Focused"</span>:
+            <span class="vs-keyword">if not</span> is_currently_focused:
+                self._distraction_start_time = now
+                self._current_attention_state = <span class="vs-string">"Distracted"</span>
+
+        <span class="vs-keyword">elif</span> self._current_attention_state == <span class="vs-string">"Distracted"</span>:
+            <span class="vs-keyword">if</span> is_currently_focused:
+                self._current_attention_state = <span class="vs-string">"Focused"</span>
+            <span class="vs-keyword">else</span>:
+                distraction_duration = now - self._distraction_start_time
+                <span class="vs-keyword">if</span> distraction_duration >= ATTENTION_CONSISTENCY_SECONDS:
+                    direction = <span class="vs-string">""</span>
+                    <span class="vs-keyword">if</span> abs(current_yaw) > ATTENTION_YAW_THRESHOLD:
+                        direction = <span class="vs-string">"sideways"</span>
+                    <span class="vs-keyword">if</span> abs(current_pitch) < PITCH_FOCUSED_MIN_ABS_THRESHOLD:
+                        direction = <span class="vs-string">"down"</span> <span class="vs-keyword">if</span> current_pitch > <span class="vs-number">0</span> <span class="vs-keyword">else</span> <span class="vs-string">"up"</span>
+                    log_description = f"Distracted (looking {direction})" <span class="vs-keyword">if</span> direction <span class="vs-keyword">else</span> <span class="vs-string">"Distracted"</span>
+                    self.logger(event_type=<span class="vs-string">"Attention"</span>, description=log_description, timestamp=now)
+                    self.last_logged_attention_state = log_description
+                    self._current_attention_state = <span class="vs-string">"Logged_Distraction"</span>
+
+    <span class="vs-keyword">def</span> detect_and_register_blink(self, ear):
+        <span class="vs-string">"""Detect and log blink fatigue."""</span>
+        now = self._now()
+        <span class="vs-keyword">if</span> now < self.blink_cooldown_end_time:
+            <span class="vs-keyword">return</span>
+        ...
+  `,
+  link: "Code Explain/logic.html",
+},
+
+utils: {
+  name: "utils.py",
+  code: `<span class="vs-comment"># utils.py</span>
+
+<span class="vs-keyword">import</span> os
+<span class="vs-keyword">import</span> csv
+<span class="vs-keyword">from</span> datetime <span class="vs-keyword">import</span> datetime
+<span class="vs-keyword">import</span> math
+<span class="vs-keyword">import</span> numpy <span class="vs-keyword">as</span> np
+<span class="vs-keyword">import</span> cv2
+<span class="vs-keyword">from</span> fpdf <span class="vs-keyword">import</span> FPDF  <span class="vs-comment"># pip install fpdf2</span>
+<span class="vs-keyword">import</span> matplotlib
+<span class="vs-keyword">import</span> matplotlib.pyplot <span class="vs-keyword">as</span> plt
+<span class="vs-keyword">from</span> reportlab.lib.pagesizes <span class="vs-keyword">import</span> letter
+<span class="vs-keyword">from</span> reportlab.lib <span class="vs-keyword">import</span> colors
+<span class="vs-keyword">from</span> reportlab.lib.styles <span class="vs-keyword">import</span> getSampleStyleSheet
+<span class="vs-keyword">from</span> reportlab.platypus <span class="vs-keyword">import</span> SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image <span class="vs-keyword">as</span> RLImage
+<span class="vs-keyword">from</span> collections <span class="vs-keyword">import</span> Counter
+<span class="vs-keyword">import</span> re
+<span class="vs-keyword">from</span> reportlab.platypus <span class="vs-keyword">import</span> PageBreak
+<span class="vs-keyword">from</span> langchain.prompts <span class="vs-keyword">import</span> PromptTemplate
+<span class="vs-keyword">from</span> langchain_core.runnables <span class="vs-keyword">import</span> RunnableSequence
+<span class="vs-keyword">from</span> langchain_google_genai <span class="vs-keyword">import</span> ChatGoogleGenerativeAI
+<span class="vs-keyword">from</span> dotenv <span class="vs-keyword">import</span> load_dotenv
+
+load_dotenv()
+matplotlib.use(<span class="vs-string">'Agg'</span>)
+apikey = os.environ[<span class="vs-string">"GEMINI_API_KEY"</span>]
+
+<span class="vs-comment"># Import OUTPUT_DIR from config</span>
+<span class="vs-keyword">from</span> config <span class="vs-keyword">import</span> OUTPUT_DIR
+
+<span class="vs-comment"># ========== UTILITY FUNCTIONS ==========</span>
+<span class="vs-keyword">def</span> timestamp():
+    <span class="vs-string">"""Returns current time in HH:MM:SS format."""</span>
+    <span class="vs-keyword">return</span> datetime.now().strftime(<span class="vs-string">"%H:%M:%S"</span>)
+
+<span class="vs-keyword">def</span> save_csv(filename, rows, headers):
+    <span class="vs-string">"""Saves data to a CSV file with given headers."""</span>
+    <span class="vs-keyword">with</span> open(filename, <span class="vs-string">'w'</span>, newline=<span class="vs-keyword">''</span>, encoding=<span class="vs-string">'utf-8'</span>) <span class="vs-keyword">as</span> f:
+        writer = csv.writer(f)
+        writer.writerow(headers)
+        writer.writerows(rows)
+
+<span class="vs-comment"># ========== GRAPH GENERATION ==========</span>
+<span class="vs-keyword">def</span> generate_engagement_graphs(events):
+    <span class="vs-string">"""
+    Generates and saves graphs for attention, fatigue, and hand motion.
+    """</span>
+    ... <span class="vs-comment"># full function code here (truncated for brevity)</span>
+
+<span class="vs-comment"># ========== PDF REPORT ==========</span>
+<span class="vs-keyword">class</span> PDFReport(FPDF):
+    <span class="vs-keyword">def</span> header(self):
+        ...
+    <span class="vs-keyword">def</span> footer(self):
+        ...
+
+<span class="vs-keyword">def</span> summarize_transcription(transcriptions):
+    ... <span class="vs-comment"># summarizer with Gemini API</span>
+
+<span class="vs-keyword">def</span> generate_full_report(transcriptions, events, output_dir):
+    ... <span class="vs-comment"># builds PDF report with tables, graphs, and summary</span>
+
+<span class="vs-comment"># ========== FACIAL LANDMARK UTILITIES ==========</span>
+<span class="vs-keyword">def</span> euclidean_distance(p1, p2):
+    <span class="vs-keyword">return</span> math.sqrt((p1[0] - p2[0])**2 + (p1[1] - p2[1])**2)
+
+<span class="vs-keyword">def</span> get_eye_aspect_ratio(eye_landmarks):
+    ...
+
+<span class="vs-keyword">def</span> get_mouth_aspect_ratio(mouth_landmarks):
+    ...
+
+<span class="vs-keyword">def</span> get_head_pose(face_landmarks, image_shape):
+    ... <span class="vs-comment"># calculates pitch, yaw, roll</span>`,
+  link: "Code Explain/utils.html"
+},
+
+config: {
+  name: "config.py",
+  code: `<span class="vs-comment"># config.py</span>
+
+<span class="vs-keyword">import</span> os
+
+<span class="vs-comment"># ========== CONFIGURATION CONSTANTS ==========</span>
+
+<span class="vs-comment"># Output Directory</span>
+OUTPUT_DIR = <span class="vs-string">"logs"</span>
+<span class="vs-comment"># Ensure the output directory exists when the config is imported</span>
+os.makedirs(OUTPUT_DIR, exist_ok=<span class="vs-keyword">True</span>)
+
+<span class="vs-comment"># Audio Configuration</span>
+AUDIO_SAMPLE_RATE = <span class="vs-number">16000</span>
+AUDIO_BLOCK_DURATION = <span class="vs-number">5</span>  <span class="vs-comment"># seconds for transcription chunks</span>
+
+<span class="vs-comment"># Video Processing & Detection Thresholds</span>
+VIDEO_FPS_TARGET = <span class="vs-number">30</span>  <span class="vs-comment"># Target FPS for video processing and display</span>
+EAR_THRESHOLD = <span class="vs-number">0.25</span>  <span class="vs-comment"># Eye Aspect Ratio for blink detection</span>
+EAR_CONSEC_FRAMES_CLOSED = <span class="vs-number">3</span>
+EAR_CONSEC_FRAMES_OPEN = <span class="vs-number">2</span>
+
+MAR_THRESHOLD = <span class="vs-number">0.7</span>  <span class="vs-comment"># Mouth Aspect Ratio for yawn detection</span>
+MAR_CONSEC_FRAMES_OPEN = <span class="vs-number">5</span>
+
+<span class="vs-comment"># --- FOCUS DETECTION ADJUSTMENT ---</span>
+ATTENTION_YAW_THRESHOLD = <span class="vs-number">25</span>  
+PITCH_FOCUSED_MIN_ABS_THRESHOLD = <span class="vs-number">90</span>  
+ATTENTION_CONSISTENCY_SECONDS = <span class="vs-number">3</span>  
+
+<span class="vs-comment"># Hand Raise & Movement Detection</span>
+HAND_RAISE_Y_THRESHOLD_FACTOR = <span class="vs-number">1</span>
+HAND_RAISE_COOLDOWN_SECONDS = <span class="vs-number">5</span>
+HAND_MOVEMENT_WINDOW_FRAMES = <span class="vs-number">90</span>  
+HAND_MOVEMENT_STD_THRESHOLD = <span class="vs-number">0.04</span>
+HAND_MOVEMENT_COOLDOWN_SECONDS = <span class="vs-number">15</span>
+
+<span class="vs-comment"># Fatigue Detection</span>
+FATIGUE_YAWN_COUNT = <span class="vs-number">2</span>
+FATIGUE_YAWN_WINDOW_SECONDS = <span class="vs-number">60</span>
+FATIGUE_YAWN_COOLDOWN_SECONDS = <span class="vs-number">60</span>
+
+FATIGUE_BLINK_COUNT = <span class="vs-number">5</span>
+FATIGUE_BLINK_WINDOW_SECONDS = <span class="vs-number">10</span>
+FATIGUE_BLINK_COOLDOWN_SECONDS = <span class="vs-number">10</span>
+
+<span class="vs-comment"># MediaPipe Face Mesh Indices for EAR/MAR/Pose</span>
+<span class="vs-comment"># Left eye: 362, 385, 387, 263, 373, 380</span>
+<span class="vs-comment"># Right eye: 33, 160, 158, 133, 153, 144</span>
+<span class="vs-comment"># Mouth: 61, 81, 13, 311, 402, 14</span>
+<span class="vs-comment"># Pose: Nose (1), Left Eye (33), Right Eye (263), Mouth Left (61), Mouth Right (291), Chin (152)</span>`,
+  link: "Code Explain/config.html"
+},
+
+requirements: {
+  name: "requirements.txt",
+  code: `<span class="vs-comment"># === Web Framework & Server ===</span>
+Flask==<span class="vs-number">2.3.3</span>
+Flask-CORS==<span class="vs-number">4.0.0</span>
+Waitress==<span class="vs-number">2.1.2</span>
+
+<span class="vs-comment"># === Computer Vision & Image Processing ===</span>
+opencv-python==<span class="vs-number">4.8.1.78</span>
+mediapipe==<span class="vs-number">0.10.0</span>
+numpy==<span class="vs-number">1.24.3</span>
+
+<span class="vs-comment"># === Audio Processing ===</span>
+pyaudio==<span class="vs-number">0.2.13</span>
+websocket-client==<span class="vs-number">1.6.1</span>
+
+<span class="vs-comment"># === AI & Machine Learning ===</span>
+langchain==<span class="vs-number">0.0.347</span>
+langchain-google-genai==<span class="vs-number">0.0.2</span>
+google-generativeai==<span class="vs-number">0.3.2</span>
+tensorflow==<span class="vs-number">2.13.0</span>
+
+<span class="vs-comment"># === Data Processing & Utilities ===</span>
+scipy==<span class="vs-number">1.11.2</span>
+pandas==<span class="vs-number">2.0.3</span>
+
+<span class="vs-comment"># === Report Generation ===</span>
+fpdf2==<span class="vs-number">2.7.5</span>
+reportlab==<span class="vs-number">4.0.5</span>
+matplotlib==<span class="vs-number">3.7.2</span>
+
+<span class="vs-comment"># === Environment Management ===</span>
+python-dotenv==<span class="vs-number">1.0.0</span>
+
+<span class="vs-comment"># === Additional Utilities ===</span>
+requests==<span class="vs-number">2.31.0</span>
+pillow==<span class="vs-number">10.0.0</span>
+typing-extensions==<span class="vs-number">4.7.1</span>
+tqdm==<span class="vs-number">4.65.0</span>`,
+  link: "Code Explain/requirements.html"
+},
+                app2: {
+                    name: "app.py",
+                    code: `<span class="vs-keyword">from</span> flask <span class="vs-keyword">import</span> Flask, request, jsonify
+<span class="vs-keyword">from</span> engage_track_video <span class="vs-keyword">import</span> process_frame
+<span class="vs-keyword">from</span> engagement_logic <span class="vs-keyword">import</span> analyze_engagement
+<span class="vs-keyword">import</span> utils
+
+app = <span class="vs-function">Flask</span>(__name__)
+
+<span class="vs-decoration">@app</span>.<span class="vs-function">route</span>(<span class="vs-string">'/api/process_frame'</span>, methods=[<span class="vs-string">'POST'</span>])
+<span class="vs-keyword">def</span> <span class="vs-function">process_frame_endpoint</span>():
+    <span class="vs-keyword">try</span>:
+        frame_data = request.json.<span class="vs-function">get</span>(<span class="vs-string">'frame'</span>)
+        <span class="vs-comment"># Process the frame and analyze engagement</span>
+        result = <span class="vs-function">process_frame</span>(frame_data)
+        engagement = <span class="vs-function">analyze_engagement</span>(result)
+        <span class="vs-keyword">return</span> <span class="vs-function">jsonify</span>({<span class="vs-string">'engagement'</span>: engagement})
+    <span class="vs-keyword">except</span> Exception <span class="vs-keyword">as</span> e:
+        <span class="vs-keyword">return</span> <span class="vs-function">jsonify</span>({<span class="vs-string">'error'</span>: <span class="vs-function">str</span>(e)}), <span class="vs-number">500</span>
+
+<span class="vs-keyword">if</span> __name__ == <span class="vs-string">'__main__'</span>:
+    app.<span class="vs-function">run</span>(debug=<span class="vs-keyword">True</span>)`,
+                    link: "apppy-details.html"
+                }
+            };
+            
+            if (codeSamples[fileId]) {
+                title.textContent = codeSamples[fileId].name;
+                codeElement.innerHTML = codeSamples[fileId].code;
+                exploreBtn.onclick = function() { 
+                    window.location.href = codeSamples[fileId].link;
+                };
+                modal.classList.remove('hidden');
+            } else {
+                title.textContent = "File Preview";
+                codeElement.textContent = "// Code preview will be displayed here";
+                exploreBtn.onclick = function() { 
+                    window.location.href = "code-details.html"; 
+                };
+                modal.classList.remove('hidden');
+            }
+            
+            // Apply code font
+            codeElement.classList.add('code-font');
+        }
+        
+        function closeModal() {
+            document.getElementById('code-modal').classList.add('hidden');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            typeText();
+            
+            // Close modal when clicking outside
+            document.getElementById('code-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+        <style>
+    /* === Floating Back Button Styles === */
+    .bottom-back-btn {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 26px;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(6px);
+    }
+
+    .bottom-back-btn:hover {
+        background: linear-gradient(135deg, #4f46e5, #4338ca);
+        transform: translateY(-6px) scale(1.08);
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.6);
+    }
+
+    .bottom-back-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Pulse Animation */
+    .bottom-back-btn.pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.6);
+        }
+        70% {
+            box-shadow: 0 0 0 18px rgba(99, 102, 241, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .bottom-back-btn {
+            width: 55px;
+            height: 55px;
+            font-size: 22px;
+            bottom: 20px;
+            right: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .bottom-back-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            bottom: 15px;
+            right: 15px;
+        }
+    }
+</style>
+
+<!-- Floating Back Button -->
+<button class="bottom-back-btn pulse" id="backBtn">
+    <i class="fas fa-arrow-left"></i>
+</button>
+
+<script>
+    const backBtn = document.getElementById('backBtn');
+
+    // Back functionality with fade-out
+    function goBack() {
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => window.history.back(), 300);
+    }
+
+    backBtn.addEventListener('click', goBack);
+
+    // Page load fade-in
+    window.addEventListener('load', () => {
+        document.body.style.opacity = '1';
+        document.body.style.transition = 'opacity 0.5s ease';
+    });
+
+    // Press ESC key to go back
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') goBack();
+    });
+
+    // Scroll effect (button shrinks slightly)
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 100) {
+            backBtn.style.transform = 'scale(0.9)';
+        } else {
+            backBtn.style.transform = 'scale(1)';
+        }
+    });
+</script>
+</body>
+</html>

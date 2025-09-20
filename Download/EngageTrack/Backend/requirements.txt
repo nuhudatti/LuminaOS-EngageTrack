@@ -1,0 +1,66 @@
+# === Web Framework & Server ===
+
+Flask==2.3.3
+
+Flask-CORS==4.0.0
+
+Waitress==2.1.2
+
+
+# === Computer Vision & Image Processing ===
+
+opencv-python==4.8.1.78
+
+mediapipe==0.10.0
+
+numpy==1.24.3
+
+
+# === Audio Processing ===
+
+pyaudio==0.2.13
+
+websocket-client==1.6.1
+
+
+# === AI & Machine Learning ===
+
+langchain==0.0.347
+
+langchain-google-genai==0.0.2
+
+google-generativeai==0.3.2
+
+tensorflow==2.13.0
+
+
+# === Data Processing & Utilities ===
+
+scipy==1.11.2
+
+pandas==2.0.3
+
+
+# === Report Generation ===
+
+fpdf2==2.7.5
+
+reportlab==4.0.5
+
+matplotlib==3.7.2
+
+
+# === Environment Management ===
+
+python-dotenv==1.0.0
+
+
+# === Additional Utilities ===
+
+requests==2.31.0
+
+pillow==10.0.0
+
+typing-extensions==4.7.1
+
+tqdm==4.65.0
